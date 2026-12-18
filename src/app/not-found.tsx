@@ -1,0 +1,11 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <>
+      <h1>Not found</h1>
+      <p>This page or case isn&apos;t available. It may not be published yet.</p>
+      <Link href="/">Back to modules</Link>
+    </>
+  );
+}

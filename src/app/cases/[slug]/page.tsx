@@ -1,0 +1,114 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { GasTable } from "@/components/GasTable";
+import { MethodSteps } from "@/components/MethodSteps";
+import { ReportButton } from "@/components/ReportButton";
+import { SourceBanner } from "@/components/SourceBanner";
+import { dataSource, getCase, getModule, neighbours } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const c = await getCase(slug);
+  return { title: c?.title ?? "Case" };
+}
+
+export default async function CasePage({ params }: Props) {
+  const { slug } = await params;
+  const source = dataSource();
+  const c = await getCase(slug);
+  if (!c) notFound();
+  const m = await getModule(c.module);
+  const { prev, next } = await neighbours(c);
+
+  return (
+    <article>
+      <SourceBanner source={source} />
+      <p className="small">
+        <Link href="/">Modules</Link> / <Link href={`/m/${c.module}`}>{m?.title ?? c.module}</Link>
+      </p>
+      <h1>{c.title}</h1>
+      <p>
+        <span className="chip">{c.age_label}</span>
+        {c.status === "draft" ? <span className="chip draft">Draft, not reviewed</span> : null}
+      </p>
+
+      <p className="vignette">{c.vignette}</p>
+      <GasTable samples={c.samples} />
+      {c.extra_findings ? <p>{c.extra_findings}</p> : null}
+
+      <details>
+        <summary>The 7-step method</summary>
+        <MethodSteps />
+        <p className="small">
+          <Link href="/calculators">Open the calculators</Link>
+        </p>
+      </details>
+
+      <h2>Questions</h2>
+      <ol className="questions">
+        {c.questions.map((q, i) => (
+          <li key={i}>
+            <p>{q.prompt}</p>
+            <details>
+              <summary>Show answer</summary>
+              <p>{q.answer}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
+
+      <p className="small muted">Teaching point: {c.teaching_point}</p>
+
+      <section className="sources" aria-labelledby="sources-h">
+        <h2 id="sources-h">Source and licence</h2>
+        <p>
+          <strong>Licence:</strong> {c.licence}
+          <br />
+          <strong>Credit:</strong> {c.credit_line}
+        </p>
+        {c.citations.length ? (
+          <ul>
+            {c.citations.map((ref) => (
+              <li key={ref.text}>
+                {ref.text}{" "}
+                <span className="muted">
+                  ({ref.checked === "full text" ? "full text read" : ref.checked === "abstract" ? "abstract read" : "not yet checked"})
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {c.status === "draft" && c.review_notes ? (
+          <p className="banner">For the reviewer: {c.review_notes}</p>
+        ) : null}
+      </section>
+
+      <h2>Spotted a problem?</h2>
+      <ReportButton caseSlug={c.slug} caseTitle={c.title} />
+
+      <nav className="row spread" style={{ marginTop: 28 }} aria-label="More cases">
+        {prev ? (
+          <Link className="button secondary" href={`/cases/${prev.slug}`}>
+            ← Previous case
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link className="button" href={`/cases/${next.slug}`}>
+            Next case →
+          </Link>
+        ) : (
+          <Link className="button secondary" href={`/m/${c.module}`}>
+            All {m?.title ?? ""} cases
+          </Link>
+        )}
+      </nav>
+    </article>
+  );
+}

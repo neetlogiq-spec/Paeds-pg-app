@@ -1,0 +1,7 @@
+import type { CaseRecord } from "../src/lib/types";
+import { bloodGasBatch1 } from "./blood-gas-batch-1";
+
+export { modules } from "./modules";
+
+// Add each new batch here, then run `npm run seed:build`.
+export const allCases: CaseRecord[] = [...bloodGasBatch1];
