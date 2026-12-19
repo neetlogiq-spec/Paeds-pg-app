@@ -131,10 +131,15 @@ with the code, with a "Preview" banner.
 4. Run the new `supabase/seed.sql` in the SQL Editor. Only the new cases are added.
 5. Review the new cases and publish them as in step 5.
 
-For X-ray and ECG cases, upload each image to the **case-images** storage bucket. Then add a row to the
-`images` table with its storage path, source link, licence and credit. Images in this bucket can be
-opened by anyone who has the link, so upload only images whose licence allows it. When a module's first
-batch is published, set its `status` to `live` in **Table Editor → modules**.
+For X-ray and ECG cases, images go in the case's `images` list in the content file. An image whose
+licence allows copies (such as CC BY) is saved under `public/images/` and served with the site; give
+its path as `src`. An image we may only link to gets `src: null`, and the case shows a link to the
+source page instead. Every image carries its source link, licence and credit, which the case page
+shows. When a module's first batch is published, set its `status` to `live` in
+**Table Editor → modules** (for X-ray, `supabase/updates/20261219_xray_module_live.sql` does this).
+
+The X-ray module also has a reading guide at `/xray-guide` (chest film, abdominal film, and where
+NICU tubes and lines should sit).
 
 ## Free plan notes
 

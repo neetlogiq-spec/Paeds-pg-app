@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { CaseImages } from "@/components/CaseImages";
 import { GasTable } from "@/components/GasTable";
 import { MethodSteps } from "@/components/MethodSteps";
 import { ReportButton } from "@/components/ReportButton";
@@ -56,22 +57,29 @@ function CaseView() {
 
       <p className="small muted" role="note">
         {c.reviewed_by === "clinician"
-          ? "Written with AI (Claude) and checked by a clinician against the guidelines listed below."
-          : "Written and checked by AI (Claude) against the guidelines listed below."}{" "}
+          ? "Written with AI (Claude) and checked by a clinician against the sources listed below."
+          : "Written and checked by AI (Claude) against the sources listed below."}{" "}
         If something looks wrong, please use the report button at the end of the case.
       </p>
 
       <p className="vignette">{c.vignette}</p>
-      <GasTable samples={c.samples} />
+      <CaseImages images={c.images} />
+      {c.samples.length ? <GasTable samples={c.samples} /> : null}
       {c.extra_findings ? <p>{c.extra_findings}</p> : null}
 
-      <details>
-        <summary>The 7-step method</summary>
-        <MethodSteps />
+      {c.module === "xray" ? (
         <p className="small">
-          <Link href="/calculators">Open the calculators</Link>
+          <Link href="/xray-guide">How to read a chest or abdominal film, and where tubes and lines should sit</Link>
         </p>
-      </details>
+      ) : (
+        <details>
+          <summary>The 7-step method</summary>
+          <MethodSteps />
+          <p className="small">
+            <Link href="/calculators">Open the calculators</Link>
+          </p>
+        </details>
+      )}
 
       <h2>Questions</h2>
       <ol className="questions">

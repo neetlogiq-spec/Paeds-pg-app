@@ -47,8 +47,9 @@ async function bundled() {
 // change is being rolled out.
 const CASE_COLUMNS = "*";
 
-type CaseRow = Omit<CaseRecord, "module" | "reviewed_by"> & {
+type CaseRow = Omit<CaseRecord, "module" | "reviewed_by" | "images"> & {
   id: string;
+  images?: CaseRecord["images"];
   module_slug: ModuleSlug;
   reviewed_by?: CaseRecord["reviewed_by"];
 };
@@ -65,6 +66,7 @@ function fromRow(row: CaseRow): CaseWithId {
     teaching_point: row.teaching_point,
     vignette: row.vignette,
     samples: row.samples,
+    images: row.images ?? [],
     extra_findings: row.extra_findings,
     questions: row.questions,
     citations: row.citations,

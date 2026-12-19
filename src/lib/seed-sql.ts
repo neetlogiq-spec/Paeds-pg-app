@@ -34,7 +34,7 @@ export function buildSeedSql(modules: ModuleRecord[], cases: CaseRecord[]): stri
     lines.push(
       "insert into public.cases (",
       "  slug, module_slug, sort_order, title, age_group, age_label, teaching_point,",
-      "  vignette, samples, extra_findings, questions, citations, licence, credit_line,",
+      "  vignette, samples, images, extra_findings, questions, citations, licence, credit_line,",
       "  review_notes, reviewed_by, status",
       ") values (",
       `  ${sqlText(c.slug)}, ${sqlText(c.module)}, ${c.sort_order},`,
@@ -43,6 +43,7 @@ export function buildSeedSql(modules: ModuleRecord[], cases: CaseRecord[]): stri
       `  ${sqlText(c.teaching_point)},`,
       `  ${sqlText(c.vignette)},`,
       `  ${sqlJson(c.samples)},`,
+      `  ${sqlJson(c.images)},`,
       `  ${sqlText(c.extra_findings)},`,
       `  ${sqlJson(c.questions)},`,
       `  ${sqlJson(c.citations)},`,

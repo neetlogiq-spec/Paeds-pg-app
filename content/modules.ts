@@ -1,7 +1,8 @@
 import type { ModuleRecord } from "../src/lib/types";
 
 // The four modules residents asked for. ABG and VBG share the blood gas
-// calculators; X-ray and ECG open once their first batch passes review.
+// calculators. X-ray opened with its first checked case on 19 Dec 2026;
+// ECG opens once its first batch passes review.
 export const modules: ModuleRecord[] = [
   {
     slug: "abg",
@@ -21,7 +22,7 @@ export const modules: ModuleRecord[] = [
     slug: "xray",
     title: "X-ray",
     description: "Chest and abdominal films in newborns and children.",
-    status: "coming_soon",
+    status: "live",
     sort_order: 3,
   },
   {

@@ -35,6 +35,7 @@ const MSD_SALICYLATE = cite("MSD Manual: Aspirin and other salicylate poisoning"
 const EXTRIP = cite("Juurlink et al. EXTRIP recommendations for extracorporeal treatment in salicylate poisoning. Ann Emerg Med 2015", "abstract");
 
 const base = {
+  images: [],
   licence: LICENCE,
   credit_line: CREDIT,
   reviewed_by: null,

@@ -174,3 +174,10 @@ label { display: block; font-weight: 600; font-size: 0.9rem; margin: 10px 0 4px;
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.case-image { margin: 14px 0; }
+.case-image img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; background: #000; border-radius: var(--radius); }
+.case-image figcaption { margin-top: 6px; }
+table.plain { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.plain th, table.plain td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+table.plain thead th { background: var(--surface); }

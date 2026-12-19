@@ -49,6 +49,20 @@ export interface Question {
   answer: string;
 }
 
+/**
+ * An image shown with a case. `src` is a path under /public (served with the
+ * site) or null when the licence only lets us link to the source page.
+ */
+export interface CaseImage {
+  src: string | null;
+  alt: string;
+  caption: string;
+  source_url: string;
+  source_label: string;
+  credit: string;
+  licence: string;
+}
+
 export interface Citation {
   text: string;
   /** Whether the full text was read, or only the abstract or metadata. */
@@ -65,6 +79,8 @@ export interface CaseRecord {
   teaching_point: string;
   vignette: string;
   samples: Sample[];
+  /** Images for X-ray (and later ECG) cases. Empty for blood gas cases. */
+  images: CaseImage[];
   /** Extra results shown under the gas table, such as a urine sample. */
   extra_findings: string | null;
   questions: Question[];
