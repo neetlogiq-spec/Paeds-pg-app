@@ -43,14 +43,37 @@ async function bundled() {
   return { modules: mod.modules, cases: mod.allCases };
 }
 
-const CASE_COLUMNS =
-  "id, slug, module_slug, sort_order, title, age_group, age_label, teaching_point, vignette, samples, extra_findings, questions, citations, licence, credit_line, review_notes, reviewed_by_clinician, status";
+// "*" rather than a column list, so the site keeps working while a database
+// change is being rolled out.
+const CASE_COLUMNS = "*";
 
-type CaseRow = Omit<CaseRecord, "module"> & { id: string; module_slug: ModuleSlug };
+type CaseRow = Omit<CaseRecord, "module" | "reviewed_by"> & {
+  id: string;
+  module_slug: ModuleSlug;
+  reviewed_by?: CaseRecord["reviewed_by"];
+};
 
 function fromRow(row: CaseRow): CaseWithId {
-  const { module_slug, ...rest } = row;
-  return { ...rest, module: module_slug };
+  return {
+    id: row.id,
+    slug: row.slug,
+    module: row.module_slug,
+    sort_order: row.sort_order,
+    title: row.title,
+    age_group: row.age_group,
+    age_label: row.age_label,
+    teaching_point: row.teaching_point,
+    vignette: row.vignette,
+    samples: row.samples,
+    extra_findings: row.extra_findings,
+    questions: row.questions,
+    citations: row.citations,
+    licence: row.licence,
+    credit_line: row.credit_line,
+    review_notes: row.review_notes,
+    reviewed_by: row.reviewed_by ?? null,
+    status: row.status,
+  };
 }
 
 const bySortOrder = <T extends { sort_order: number }>(a: T, b: T) => a.sort_order - b.sort_order;

@@ -28,14 +28,14 @@ export function buildSeedSql(modules: ModuleRecord[], cases: CaseRecord[]): stri
   ];
 
   for (const c of cases) {
-    if (c.status === "published" && !c.reviewed_by_clinician) {
-      throw new Error(`${c.slug}: a published case must be reviewed by a clinician`);
+    if (c.status === "published" && !c.reviewed_by) {
+      throw new Error(`${c.slug}: a published case must have a reviewer`);
     }
     lines.push(
       "insert into public.cases (",
       "  slug, module_slug, sort_order, title, age_group, age_label, teaching_point,",
       "  vignette, samples, extra_findings, questions, citations, licence, credit_line,",
-      "  review_notes, reviewed_by_clinician, status",
+      "  review_notes, reviewed_by, status",
       ") values (",
       `  ${sqlText(c.slug)}, ${sqlText(c.module)}, ${c.sort_order},`,
       `  ${sqlText(c.title)},`,
@@ -49,7 +49,7 @@ export function buildSeedSql(modules: ModuleRecord[], cases: CaseRecord[]): stri
       `  ${sqlText(c.licence)},`,
       `  ${sqlText(c.credit_line)},`,
       `  ${sqlText(c.review_notes)},`,
-      `  ${c.reviewed_by_clinician}, ${sqlText(c.status)}`,
+      `  ${sqlText(c.reviewed_by)}, ${sqlText(c.status)}`,
       ") on conflict (slug) do nothing;",
       "",
     );

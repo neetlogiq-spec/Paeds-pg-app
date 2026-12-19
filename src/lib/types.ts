@@ -3,6 +3,7 @@
 export type ModuleSlug = "abg" | "vbg" | "xray" | "ecg";
 export type ModuleStatus = "live" | "coming_soon";
 export type CaseStatus = "draft" | "published";
+export type Reviewer = "ai" | "clinician";
 export type SampleType = "ABG" | "VBG" | "cord" | "capillary";
 
 export interface ModuleRecord {
@@ -72,7 +73,8 @@ export interface CaseRecord {
   credit_line: string;
   /** Points the reviewer should check before publishing. */
   review_notes: string | null;
-  reviewed_by_clinician: boolean;
+  /** Who reviewed the case: AI (Claude) or a clinician. Null until reviewed. */
+  reviewed_by: Reviewer | null;
   status: CaseStatus;
 }
 

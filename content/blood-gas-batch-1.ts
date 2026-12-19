@@ -37,7 +37,7 @@ const EXTRIP = cite("Juurlink et al. EXTRIP recommendations for extracorporeal t
 const base = {
   licence: LICENCE,
   credit_line: CREDIT,
-  reviewed_by_clinician: false,
+  reviewed_by: null,
   status: "draft" as const,
 };
 

@@ -16,16 +16,16 @@ describe("bundled cases", () => {
     }
   });
 
-  it("are never published without clinician review", () => {
+  it("are never published without a reviewer", () => {
     for (const c of allCases) {
-      if (c.status === "published") expect(c.reviewed_by_clinician, c.slug).toBe(true);
+      if (c.status === "published") expect(c.reviewed_by, c.slug).not.toBeNull();
     }
   });
 
   it("ship batch 1 as unreviewed drafts", () => {
     const batch1 = allCases.filter((c) => c.slug.startsWith("bg"));
     expect(batch1).toHaveLength(10);
-    expect(batch1.every((c) => c.status === "draft" && !c.reviewed_by_clinician)).toBe(true);
+    expect(batch1.every((c) => c.status === "draft" && c.reviewed_by === null)).toBe(true);
   });
 
   it("each have questions with answers, a licence and a credit line", () => {

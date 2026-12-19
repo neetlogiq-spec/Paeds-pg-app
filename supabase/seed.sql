@@ -12,7 +12,7 @@ on conflict (slug) do nothing;
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg01-cord-gas-birth-asphyxia', 'abg', 1,
   'Cord gas after a difficult delivery',
@@ -26,13 +26,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   'Follows HELIX and advises against cooling, which may differ from your unit''s practice.',
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg02-preterm-rds-cpap', 'abg', 2,
   'Preterm baby on CPAP',
@@ -46,13 +46,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg03-pphn-meconium', 'abg', 3,
   'Meconium-stained term baby with a saturation gap',
@@ -66,13 +66,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg04-organic-acidaemia', 'vbg', 4,
   'Day-5 baby, poor feeding and fast breathing',
@@ -86,13 +86,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   'Ammonia every 3 to 4 hours rests on standard practice rather than a guideline page.',
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg05-pyloric-stenosis', 'vbg', 5,
   'Six-week-old with projectile vomiting',
@@ -106,13 +106,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg06-diarrhoea-nagma', 'abg', 6,
   'Toddler with severe dehydration from diarrhoea',
@@ -126,13 +126,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg07-septic-shock-saline', 'abg', 7,
   'Septic shock after three saline boluses',
@@ -146,13 +146,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg08-acute-severe-asthma', 'abg', 8,
   'Acute severe asthma that seems to settle',
@@ -166,13 +166,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg09-dka-0-and-12-hours', 'vbg', 9,
   'Teenager with diabetic ketoacidosis, at 0 and 12 hours',
@@ -186,13 +186,13 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;
 
 insert into public.cases (
   slug, module_slug, sort_order, title, age_group, age_label, teaching_point,
   vignette, samples, extra_findings, questions, citations, licence, credit_line,
-  review_notes, reviewed_by_clinician, status
+  review_notes, reviewed_by, status
 ) values (
   'bg10-salicylate-poisoning', 'abg', 10,
   'Teenager after an aspirin overdose',
@@ -206,5 +206,5 @@ insert into public.cases (
   'Original teaching case written for this app',
   'Constructed teaching case. Values checked for internal consistency with the Henderson–Hasselbalch equation; thresholds from the cited guidelines.',
   null,
-  false, 'draft'
+  null, 'draft'
 ) on conflict (slug) do nothing;

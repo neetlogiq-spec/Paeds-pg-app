@@ -55,8 +55,10 @@ function CaseView() {
       </p>
 
       <p className="small muted" role="note">
-        Written and checked by AI (Claude) against the guidelines listed below. If something looks wrong,
-        please use the report button at the end of the case.
+        {c.reviewed_by === "clinician"
+          ? "Written with AI (Claude) and checked by a clinician against the guidelines listed below."
+          : "Written and checked by AI (Claude) against the guidelines listed below."}{" "}
+        If something looks wrong, please use the report button at the end of the case.
       </p>
 
       <p className="vignette">{c.vignette}</p>

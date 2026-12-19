@@ -6,7 +6,7 @@ begin
   if (select count(*) from public.cases) <> 10 then
     raise exception 'expected 10 seeded cases';
   end if;
-  if exists (select 1 from public.cases where status <> 'draft' or reviewed_by_clinician) then
+  if exists (select 1 from public.cases where status <> 'draft' or reviewed_by is not null) then
     raise exception 'seeded cases must be unreviewed drafts';
   end if;
 end $$;
@@ -22,6 +22,26 @@ begin
 end $$;
 
 select public.publish_case('bg01-cord-gas-birth-asphyxia');
+
+do $$
+begin
+  if (select reviewed_by from public.cases where slug = 'bg01-cord-gas-birth-asphyxia') <> 'ai'
+     or (select reviewed_at from public.cases where slug = 'bg01-cord-gas-birth-asphyxia') is null then
+    raise exception 'publish_case should record an AI review with a date';
+  end if;
+  perform public.publish_case('bg05-pyloric-stenosis', 'clinician');
+  perform public.publish_case('bg05-pyloric-stenosis');
+  if (select reviewed_by from public.cases where slug = 'bg05-pyloric-stenosis') <> 'clinician' then
+    raise exception 'a clinician review must not be downgraded to ai';
+  end if;
+  perform public.unpublish_case('bg05-pyloric-stenosis');
+  begin
+    perform public.publish_case('bg05-pyloric-stenosis', 'someone');
+    raise exception 'publish_case should reject an unknown reviewer';
+  exception when raise_exception then
+    if sqlerrm not like 'reviewed_by must be%' then raise; end if;
+  end;
+end $$;
 
 set role anon;
 

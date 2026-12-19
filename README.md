@@ -25,8 +25,9 @@ public key, and row-level security decides what residents can see.
 | Reports | `src/components/ReportButton.tsx` | The "Report a problem" button on every case saves an anonymous note (case and message only) straight to Supabase. |
 | Publishing | `.github/workflows/deploy-pages.yml` | Builds the static site and publishes it to GitHub Pages. |
 
-A case can only go live once `reviewed_by_clinician` is true. The database refuses
-`status = 'published'` without it.
+Every case records who reviewed it in `reviewed_by`: `ai` (Claude) or `clinician`. The database
+refuses `status = 'published'` until it is set, and the case page tells residents which kind of
+review the case had.
 
 ## Setup, step by step
 
@@ -84,8 +85,11 @@ under "For the reviewer" while a case is a draft.
 
 To publish a case, use either of these:
 
-- **Table Editor → cases:** tick `reviewed_by_clinician`, change `status` to `published`, and save.
-- **SQL Editor:** `select public.publish_case('bg01-cord-gas-birth-asphyxia');`
+- **SQL Editor:** `select public.publish_case('bg01-cord-gas-birth-asphyxia');` records an AI review.
+  Add `'clinician'` after the slug, as in `select public.publish_case('bg01-cord-gas-birth-asphyxia', 'clinician');`,
+  when a clinician has checked it. A clinician review is never changed back to `ai`.
+- **Table Editor → cases:** set `reviewed_by` to `ai` or `clinician`, change `status` to `published`,
+  and save.
 
 To take a case down again: `select public.unpublish_case('bg01-cord-gas-birth-asphyxia');`
 
