@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -60,5 +61,33 @@ describe("seed.sql", () => {
   it("escapes quotes safely", () => {
     const sql = buildSeedSql(modules, allCases);
     expect(sql).toContain("what they don''t");
+  });
+});
+
+describe("ECG batch 1", () => {
+  const ecg = allCases.filter((c) => c.module === "ecg");
+
+  it("has ten drafts, each with at least one tracing and no gas samples", () => {
+    expect(ecg).toHaveLength(10);
+    for (const c of ecg) {
+      expect(c.status, c.slug).toBe("draft");
+      expect(c.samples, c.slug).toHaveLength(0);
+      expect(c.images.length, c.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it("ships every tracing with the site, with alt text, credit, licence and source", () => {
+    for (const c of ecg) {
+      for (const img of c.images) {
+        expect(img.src, c.slug).toMatch(/^\/images\/ecg\/[a-z0-9-]+\.png$/);
+        const file = path.join(__dirname, "..", "public", img.src ?? "");
+        expect(fs.existsSync(file), file).toBe(true);
+        expect(img.alt.length, c.slug).toBeGreaterThan(20);
+        expect(img.credit, c.slug).toMatch(/PhysioNet/);
+        expect(img.licence, c.slug).toMatch(/^(CC BY 4\.0|ODC-By 1\.0)$/);
+        expect(img.caption, c.slug).toMatch(/written for teaching/);
+        expect(img.source_url, c.slug).toMatch(/^https:\/\/physionet\.org\/content\//);
+      }
+    }
   });
 });

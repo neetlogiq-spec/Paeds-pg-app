@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { CaseImages } from "@/components/CaseImages";
+import { EcgSteps } from "@/components/EcgSteps";
 import { GasTable } from "@/components/GasTable";
 import { MethodSteps } from "@/components/MethodSteps";
 import { ReportButton } from "@/components/ReportButton";
@@ -71,6 +72,11 @@ function CaseView() {
         <p className="small">
           <Link href="/xray-guide">How to read a chest or abdominal film, and where tubes and lines should sit</Link>
         </p>
+      ) : c.module === "ecg" ? (
+        <details>
+          <summary>A step-by-step ECG read</summary>
+          <EcgSteps />
+        </details>
       ) : (
         <details>
           <summary>The 7-step method</summary>

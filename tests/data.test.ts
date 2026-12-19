@@ -19,6 +19,9 @@ describe("bundled draft preview", () => {
     const c = await data.getCase("bg09-dka-0-and-12-hours");
     expect(c?.samples).toHaveLength(2);
     expect(await data.getCase("nope")).toBeNull();
+    expect(await data.listCases("ecg")).toHaveLength(10);
+    const wpw = await data.getCase("ec04-wpw-11-years");
+    expect(wpw?.images[0]?.src).toBe("/images/ecg/ec04-wpw-11y.png");
     await expect(data.sendReport(null, "hello")).rejects.toThrow(/preview/);
   });
 

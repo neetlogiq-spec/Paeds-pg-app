@@ -35,6 +35,7 @@ export function CaseImages({ images }: { images: CaseImage[] }) {
               </a>
               , {img.licence}.{img.src ? " Tap the image to open it full size." : ""}
             </span>
+            {img.credit ? <span className="muted case-image-credit">{img.credit}</span> : null}
           </figcaption>
         </figure>
       ))}
