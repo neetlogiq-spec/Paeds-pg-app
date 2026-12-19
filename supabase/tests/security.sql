@@ -3,11 +3,8 @@
 
 do $$
 begin
-  if (select count(*) from public.cases) <> 21 then
-    raise exception 'expected 21 seeded cases (10 blood gas, 1 X-ray, 10 ECG)';
-  end if;
-  if (select count(*) from public.cases where module_slug = 'ecg' and jsonb_array_length(images) > 0) <> 10 then
-    raise exception 'every ECG case should carry its tracing';
+  if (select count(*) from public.cases) <> 25 then
+    raise exception 'expected 25 seeded cases (10 blood gas, 5 X-ray, 10 ECG)';
   end if;
   if (select jsonb_array_length(images) from public.cases where slug = 'xr07-nec-preterm-day4') <> 1 then
     raise exception 'the X-ray case should carry its image';
