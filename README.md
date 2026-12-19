@@ -70,7 +70,7 @@ protects the data. **Never** use the `service_role` or secret key here.
    - `SUPABASE_URL`, set to the Project URL
    - `SUPABASE_ANON_KEY`, set to the anon or publishable key
 4. **Actions → Deploy to GitHub Pages → Run workflow.** After a minute or two the site is live at
-   `https://neetlogiq-spec.github.io/paeds-pg-app/`. Every later push to `main` republishes it.
+   `https://neetlogiq-spec.github.io/Paeds-pg-app/`. Every later push to `main` republishes it.
 
 Until both secrets exist, the deploy workflow skips itself without failing.
 
