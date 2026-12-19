@@ -1,35 +1,52 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import { Suspense, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { GasTable } from "@/components/GasTable";
 import { MethodSteps } from "@/components/MethodSteps";
 import { ReportButton } from "@/components/ReportButton";
 import { SourceBanner } from "@/components/SourceBanner";
-import { dataSource, getCase, getModule, neighbours } from "@/lib/data";
+import { LoadError, Loading, useAsync } from "@/components/useAsync";
+import { dataSource, getCase, getModule, listCases } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+function CaseView() {
+  const slug = useSearchParams().get("slug") ?? "";
+  const state = useAsync(async () => {
+    const c = await getCase(slug);
+    if (!c) return null;
+    const [m, list] = await Promise.all([getModule(c.module), listCases(c.module)]);
+    const i = list.findIndex((x) => x.slug === c.slug);
+    return {
+      c,
+      m,
+      prev: i > 0 ? list[i - 1] : null,
+      next: i >= 0 && i < list.length - 1 ? list[i + 1] : null,
+    };
+  }, slug);
 
-type Props = { params: Promise<{ slug: string }> };
+  const title = state.status === "done" && state.data ? state.data.c.title : null;
+  useEffect(() => {
+    if (title) document.title = `${title} · Paeds PG`;
+  }, [title]);
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const c = await getCase(slug);
-  return { title: c?.title ?? "Case" };
-}
-
-export default async function CasePage({ params }: Props) {
-  const { slug } = await params;
-  const source = dataSource();
-  const c = await getCase(slug);
-  if (!c) notFound();
-  const m = await getModule(c.module);
-  const { prev, next } = await neighbours(c);
+  if (state.status === "loading") return <Loading />;
+  if (state.status === "error") return <LoadError message={state.message} />;
+  if (!state.data) {
+    return (
+      <>
+        <h1>Not found</h1>
+        <p>This case isn&apos;t available. It may not be published yet.</p>
+        <Link href="/">Back to modules</Link>
+      </>
+    );
+  }
+  const { c, m, prev, next } = state.data;
 
   return (
-    <article>
-      <SourceBanner source={source} />
+    <article key={c.slug}>
       <p className="small">
-        <Link href="/">Modules</Link> / <Link href={`/m/${c.module}`}>{m?.title ?? c.module}</Link>
+        <Link href="/">Modules</Link> / <Link href={`/module?slug=${c.module}`}>{m?.title ?? c.module}</Link>
       </p>
       <h1>{c.title}</h1>
       <p>
@@ -83,32 +100,41 @@ export default async function CasePage({ params }: Props) {
             ))}
           </ul>
         ) : null}
-        {c.status === "draft" && c.review_notes ? (
-          <p className="banner">For the reviewer: {c.review_notes}</p>
-        ) : null}
+        {c.status === "draft" && c.review_notes ? <p className="banner">For the reviewer: {c.review_notes}</p> : null}
       </section>
 
       <h2>Spotted a problem?</h2>
-      <ReportButton caseSlug={c.slug} caseTitle={c.title} />
+      <ReportButton caseId={c.id} caseTitle={c.title} />
 
       <nav className="row spread" style={{ marginTop: 28 }} aria-label="More cases">
         {prev ? (
-          <Link className="button secondary" href={`/cases/${prev.slug}`}>
+          <Link className="button secondary" href={`/case?slug=${prev.slug}`}>
             ← Previous case
           </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <Link className="button" href={`/cases/${next.slug}`}>
+          <Link className="button" href={`/case?slug=${next.slug}`}>
             Next case →
           </Link>
         ) : (
-          <Link className="button secondary" href={`/m/${c.module}`}>
+          <Link className="button secondary" href={`/module?slug=${c.module}`}>
             All {m?.title ?? ""} cases
           </Link>
         )}
       </nav>
     </article>
+  );
+}
+
+export default function CasePage() {
+  return (
+    <>
+      <SourceBanner source={dataSource()} />
+      <Suspense fallback={<Loading />}>
+        <CaseView />
+      </Suspense>
+    </>
   );
 }

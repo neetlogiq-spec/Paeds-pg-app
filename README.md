@@ -6,10 +6,12 @@ their first batches pass clinical review.
 
 - **Web app:** Next.js 16 with TypeScript. It's mobile-first, so residents can use it on their phones.
 - **Database:** Supabase (Postgres). It holds modules, cases, image credits and anonymous reports.
-- **Hosting:** any free Next.js host (Vercel or Netlify).
+- **Hosting:** GitHub Pages, free from this public repository. A workflow republishes the site on
+  every push to `main`.
 
-Why Next.js: it is the most widely used React framework, every free host supports it, and it lets
-the pages read from Supabase on the server, so residents' phones download only finished pages.
+Why Next.js: it is the most widely used React framework and can be built into a plain static site,
+which GitHub Pages can host. The pages then read the cases from Supabase in the browser, using the
+public key, and row-level security decides what residents can see.
 
 ## How it fits together
 
@@ -18,16 +20,17 @@ the pages read from Supabase on the server, so residents' phones download only f
 | Case content | `content/*.ts` | Each case is one typed record: vignette, gas values as fields, questions, worked answers, sources, licence and credit line. |
 | Seed | `supabase/seed.sql` | Generated from `content/` by `npm run seed:build`. It loads the cases into Supabase as **drafts**. |
 | Schema and rules | `supabase/migrations/` | Tables, and row-level security: residents can read only **published** cases and can send reports, but they can't read the reports. |
-| Pages | `src/app/` | Home with four modules, case lists, the case and quiz view with answers to reveal, calculators, and About. |
+| Pages | `src/app/` | Home with four modules, case lists (`/module/?slug=abg`), the case and quiz view with answers to reveal (`/case/?slug=…`), calculators, and About. |
 | Formulas | `src/lib/acidbase.ts` | Anion gap, albumin correction, delta ratio, Winter's and other compensation rules, urine anion gap, oxygenation index, corrected sodium and the chloride effect. All are tested against the worked cases. |
-| Reports | `src/app/api/report/` | The "Report a problem" button on every case saves an anonymous note (case and message only). |
+| Reports | `src/components/ReportButton.tsx` | The "Report a problem" button on every case saves an anonymous note (case and message only) straight to Supabase. |
+| Publishing | `.github/workflows/deploy-pages.yml` | Builds the static site and publishes it to GitHub Pages. |
 
 A case can only go live once `reviewed_by_clinician` is true. The database refuses
 `status = 'published'` without it.
 
 ## Setup, step by step
 
-You need a free Supabase account and a free Vercel (or Netlify) account. These sign-ups are yours.
+You need a free Supabase account. The site itself is published by GitHub.
 
 ### 1. Create the Supabase project
 
@@ -55,21 +58,21 @@ In Supabase, open **Project Settings → API** (on newer projects it's **API Key
 - the **Project URL**
 - the **anon public** key, or the **publishable** key on newer projects
 
-Both are meant to be public. Row-level security protects the data. **Never** use the `service_role`
-or secret key in the app.
+Both end up in the published site, which is how Supabase is meant to be used. Row-level security
+protects the data. **Never** use the `service_role` or secret key here.
 
-### 4. Put the app online (Vercel)
+### 4. Publish on GitHub Pages
 
-1. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
-2. Choose **Add New → Project** and import `neetlogiq-spec/paeds-pg-app`. If it isn't listed, allow
-   Vercel to see this repository.
-3. Under **Environment Variables**, add:
-   - `NEXT_PUBLIC_SUPABASE_URL`, set to the Project URL
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`, set to the anon or publishable key
-4. Press **Deploy**. When it finishes, Vercel gives you a link such as `paeds-pg-app.vercel.app`.
+1. Make the repository public: **Settings → General**, scroll to **Danger Zone**, choose **Change
+   visibility → Make public**. (GitHub Pages is free for public repositories.)
+2. **Settings → Pages:** under **Build and deployment → Source**, choose **GitHub Actions**.
+3. **Settings → Secrets and variables → Actions → New repository secret.** Add two secrets:
+   - `SUPABASE_URL`, set to the Project URL
+   - `SUPABASE_ANON_KEY`, set to the anon or publishable key
+4. **Actions → Deploy to GitHub Pages → Run workflow.** After a minute or two the site is live at
+   `https://neetlogiq-spec.github.io/paeds-pg-app/`. Every later push to `main` republishes it.
 
-Netlify works too: **Add new site → Import an existing project**, pick the repository, add the same two
-variables, then deploy. Netlify detects Next.js by itself.
+Until both secrets exist, the deploy workflow skips itself without failing.
 
 The site will show no cases until you publish some, as described in the next step.
 
@@ -98,12 +101,11 @@ seconds.
 Open **Table Editor → reports**. Each row has the case, the message and the time. No name or email is
 stored. Set `status` to `fixed` or `dismissed` when you've dealt with one.
 
-### Optional: preview the drafts on your phone
+### Optional: read the drafts in the app before publishing
 
-The live site shows only published cases. To read the drafts in the app before publishing, you can make
-a separate private Vercel project from the same repository with **no** Supabase variables and
-`SHOW_DRAFTS=1`. It then shows the bundled draft cases with a "Preview" banner. Don't share that link
-with residents.
+The live site shows only published cases. On your own computer, run the app with
+`NEXT_PUBLIC_SHOW_DRAFTS=1` and no Supabase values (see Development). It shows the draft cases bundled
+with the code, with a "Preview" banner.
 
 ## Adding cases later
 
@@ -111,7 +113,9 @@ with residents.
    `blood-gas-batch-1.ts`, give every case a new slug and keep `status: "draft"`.
 2. Add the batch to `content/index.ts`.
 3. Run `npm run seed:build`, commit, and push. CI checks that every gas agrees with the
-   Henderson–Hasselbalch equation and that `seed.sql` is up to date.
+   Henderson–Hasselbalch equation and that `seed.sql` is up to date. Because the repository is
+   public, draft cases are readable in the code before you review them; residents see only published
+   ones in the app.
 4. Run the new `supabase/seed.sql` in the SQL Editor. Only the new cases are added.
 5. Review the new cases and publish them as in step 5.
 
@@ -124,15 +128,15 @@ batch is published, set its `status` to `live` in **Table Editor → modules**.
 
 - Supabase pauses free projects after a week without visits. Opening the dashboard restores the
   project.
-- Vercel's free Hobby plan is for non-commercial projects. This app is free with no ads, so it fits
-  that plan.
+- GitHub Pages is free for public repositories and suits a small site like this one.
 
 ## Development
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the two Supabase values, or leave them empty
-npm run dev                  # http://localhost:3000; with no Supabase values it shows the bundled drafts
+cp .env.example .env.local   # fill in the two Supabase values, or set NEXT_PUBLIC_SHOW_DRAFTS=1
+npm run dev                  # http://localhost:3000
+npm run build                # static site in out/
 npm test                     # calculator, content and report checks
 npm run typecheck
 npm run seed:build           # regenerate supabase/seed.sql after editing content/

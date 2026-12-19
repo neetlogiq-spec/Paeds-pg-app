@@ -1,24 +1,33 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { SourceBanner } from "@/components/SourceBanner";
+import { LoadError, Loading, useAsync } from "@/components/useAsync";
 import { dataSource, getModule, listCases } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+function ModuleView() {
+  const slug = useSearchParams().get("slug") ?? "";
+  const state = useAsync(async () => {
+    const m = await getModule(slug);
+    const cases = m && m.status === "live" ? await listCases(m.slug) : [];
+    return { m, cases };
+  }, slug);
 
-type Props = { params: Promise<{ slug: string }> };
+  if (state.status === "loading") return <Loading />;
+  if (state.status === "error") return <LoadError message={state.message} />;
+  const { m, cases } = state.data;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const m = await getModule(slug);
-  return { title: m ? `${m.title} cases` : "Module" };
-}
-
-export default async function ModulePage({ params }: Props) {
-  const { slug } = await params;
-  const source = dataSource();
-  const m = await getModule(slug);
-  if (!m) notFound();
+  if (!m) {
+    return (
+      <>
+        <h1>Not found</h1>
+        <p>This module isn&apos;t available.</p>
+        <Link href="/">Back to modules</Link>
+      </>
+    );
+  }
 
   if (m.status !== "live") {
     return (
@@ -31,11 +40,8 @@ export default async function ModulePage({ params }: Props) {
     );
   }
 
-  const cases = await listCases(m.slug);
-
   return (
     <>
-      <SourceBanner source={source} />
       <p className="small">
         <Link href="/">Modules</Link> / {m.title}
       </p>
@@ -47,7 +53,7 @@ export default async function ModulePage({ params }: Props) {
         <ol className="case-list">
           {cases.map((c, i) => (
             <li key={c.slug}>
-              <Link href={`/cases/${c.slug}`} className="card">
+              <Link href={`/case?slug=${c.slug}`} className="card">
                 <h3>
                   {i + 1}. {c.title}
                 </h3>
@@ -60,6 +66,17 @@ export default async function ModulePage({ params }: Props) {
           ))}
         </ol>
       )}
+    </>
+  );
+}
+
+export default function ModulePage() {
+  return (
+    <>
+      <SourceBanner source={dataSource()} />
+      <Suspense fallback={<Loading />}>
+        <ModuleView />
+      </Suspense>
     </>
   );
 }

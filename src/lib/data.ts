@@ -1,40 +1,46 @@
-import "server-only";
+"use client";
+
+// Content loading in the browser. The site is static (GitHub Pages), so the
+// pages ask Supabase for content directly, with the public anon key and
+// row-level security deciding what residents can see.
+
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { allCases, modules as bundledModules } from "../../content";
 import type { CaseRecord, ModuleRecord, ModuleSlug } from "./types";
 
 /**
- * Where content comes from:
  *  - "supabase": the live database (only published cases are visible).
- *  - "bundled": the draft cases shipped with the code, for local development
- *    or a private preview deployment with SHOW_DRAFTS=1.
- *  - "unconfigured": production without Supabase settings; shows a setup note.
+ *  - "bundled": the draft cases shipped with the code, for checking drafts
+ *    locally with NEXT_PUBLIC_SHOW_DRAFTS=1.
+ *  - "unconfigured": built without Supabase settings; shows a setup note.
  */
 export type DataSource = "supabase" | "bundled" | "unconfigured";
 
 export type CaseWithId = CaseRecord & { id: string | null };
 
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
 export function dataSource(): DataSource {
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return "supabase";
-  }
-  if (process.env.SHOW_DRAFTS === "1" || process.env.NODE_ENV === "development") {
-    return "bundled";
-  }
+  if (URL && KEY) return "supabase";
+  if (process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1") return "bundled";
   return "unconfigured";
 }
 
 let client: SupabaseClient | null = null;
 
 export function supabase(): SupabaseClient {
+  if (!URL || !KEY) throw new Error("Supabase is not configured");
   if (!client) {
-    client = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
+    client = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   }
   return client;
+}
+
+// Drafts are loaded only in the local preview, as a separate chunk, so the
+// live site never downloads them.
+async function bundled() {
+  const mod = await import("../../content");
+  return { modules: mod.modules, cases: mod.allCases };
 }
 
 const CASE_COLUMNS =
@@ -59,12 +65,12 @@ export async function listModules(): Promise<ModuleRecord[]> {
     if (error) throw new Error(`Could not load modules: ${error.message}`);
     return data as ModuleRecord[];
   }
-  return [...bundledModules].sort(bySortOrder);
+  if (source === "bundled") return [...(await bundled()).modules].sort(bySortOrder);
+  return [];
 }
 
 export async function getModule(slug: string): Promise<ModuleRecord | null> {
-  const all = await listModules();
-  return all.find((m) => m.slug === slug) ?? null;
+  return (await listModules()).find((m) => m.slug === slug) ?? null;
 }
 
 export async function listCases(module: string): Promise<CaseWithId[]> {
@@ -79,7 +85,7 @@ export async function listCases(module: string): Promise<CaseWithId[]> {
     return (data as CaseRow[]).map(fromRow);
   }
   if (source === "bundled") {
-    return allCases
+    return (await bundled()).cases
       .filter((c) => c.module === module)
       .sort(bySortOrder)
       .map((c) => ({ ...c, id: null }));
@@ -90,24 +96,22 @@ export async function listCases(module: string): Promise<CaseWithId[]> {
 export async function getCase(slug: string): Promise<CaseWithId | null> {
   const source = dataSource();
   if (source === "supabase") {
-    const { data, error } = await supabase()
-      .from("cases")
-      .select(CASE_COLUMNS)
-      .eq("slug", slug)
-      .maybeSingle();
+    const { data, error } = await supabase().from("cases").select(CASE_COLUMNS).eq("slug", slug).maybeSingle();
     if (error) throw new Error(`Could not load the case: ${error.message}`);
     return data ? fromRow(data as CaseRow) : null;
   }
   if (source === "bundled") {
-    const found = allCases.find((c) => c.slug === slug);
+    const found = (await bundled()).cases.find((c) => c.slug === slug);
     return found ? { ...found, id: null } : null;
   }
   return null;
 }
 
-/** The case before and after this one in its module, for next/previous links. */
-export async function neighbours(c: CaseRecord) {
-  const list = await listCases(c.module);
-  const i = list.findIndex((x) => x.slug === c.slug);
-  return { prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+/** Saves an anonymous report. Row-level security allows only published cases. */
+export async function sendReport(caseId: string | null, message: string): Promise<void> {
+  if (dataSource() !== "supabase" || !caseId) {
+    throw new Error("Reports aren't connected in this preview. They work on the live site.");
+  }
+  const { error } = await supabase().from("reports").insert({ case_id: caseId, message });
+  if (error) throw new Error("The report didn't go through. Please try again.");
 }

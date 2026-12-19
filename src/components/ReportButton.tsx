@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { sendReport } from "@/lib/data";
+import { validateReport } from "@/lib/report";
 
 type State =
   | { kind: "closed" }
@@ -9,33 +11,32 @@ type State =
   | { kind: "sent" }
   | { kind: "error"; message: string };
 
-export function ReportButton({ caseSlug, caseTitle }: { caseSlug: string; caseTitle: string }) {
+export function ReportButton({ caseId, caseTitle }: { caseId: string | null; caseTitle: string }) {
   const [state, setState] = useState<State>({ kind: "closed" });
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot: people never see this field
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (message.trim().length < 3) {
-      setState({ kind: "error", message: "Please write a few words about the problem." });
+    const checked = validateReport(message, website);
+    if (!checked.ok) {
+      setState({ kind: "error", message: checked.error });
+      return;
+    }
+    if (checked.spam) {
+      setState({ kind: "sent" });
       return;
     }
     setState({ kind: "sending" });
     try {
-      const res = await fetch("/api/report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caseSlug, message, website }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setState({ kind: "error", message: body.error ?? "The report didn't go through. Please try again." });
-        return;
-      }
+      await sendReport(caseId, checked.message);
       setMessage("");
       setState({ kind: "sent" });
-    } catch {
-      setState({ kind: "error", message: "No connection. Please try again when you're back online." });
+    } catch (err) {
+      setState({
+        kind: "error",
+        message: err instanceof Error ? err.message : "The report didn't go through. Please try again.",
+      });
     }
   }
 

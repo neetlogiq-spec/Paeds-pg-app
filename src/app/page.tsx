@@ -1,13 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { MethodSteps } from "@/components/MethodSteps";
 import { SourceBanner } from "@/components/SourceBanner";
+import { LoadError, Loading, useAsync } from "@/components/useAsync";
 import { dataSource, listModules } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
+export default function Home() {
   const source = dataSource();
-  const modules = await listModules();
+  const modules = useAsync(listModules, "modules");
 
   return (
     <>
@@ -19,23 +20,27 @@ export default async function Home() {
       </p>
 
       <h2>Modules</h2>
-      <div className="grid">
-        {modules.map((m) =>
-          m.status === "live" ? (
-            <Link key={m.slug} href={`/m/${m.slug}`} className="card">
-              <h3>{m.title}</h3>
-              <p className="muted small">{m.description}</p>
-            </Link>
-          ) : (
-            <div key={m.slug} className="card disabled" aria-disabled="true">
-              <h3>
-                {m.title} <span className="chip">Coming soon</span>
-              </h3>
-              <p className="muted small">{m.description}</p>
-            </div>
-          ),
-        )}
-      </div>
+      {modules.status === "loading" ? <Loading /> : null}
+      {modules.status === "error" ? <LoadError message={modules.message} /> : null}
+      {modules.status === "done" ? (
+        <div className="grid">
+          {modules.data.map((m) =>
+            m.status === "live" ? (
+              <Link key={m.slug} href={`/module?slug=${m.slug}`} className="card">
+                <h3>{m.title}</h3>
+                <p className="muted small">{m.description}</p>
+              </Link>
+            ) : (
+              <div key={m.slug} className="card disabled" aria-disabled="true">
+                <h3>
+                  {m.title} <span className="chip">Coming soon</span>
+                </h3>
+                <p className="muted small">{m.description}</p>
+              </div>
+            ),
+          )}
+        </div>
+      ) : null}
 
       <h2>Calculators</h2>
       <Link href="/calculators" className="card">
