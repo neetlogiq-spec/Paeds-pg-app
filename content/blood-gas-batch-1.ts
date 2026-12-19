@@ -1,7 +1,8 @@
 // Blood gas cases, batch 1: ten constructed teaching cases (7 ABG, 3 VBG).
 // Copied from the Claude Doc "Blood gas cases, batch 1" (18 Dec 2026).
-// Every case starts as an unreviewed draft. Publish a case only after a
-// clinician has checked its vignette, values and answers (see README).
+// Second review on 19 Dec 2026 rechecked every value and checked thresholds
+// and doses against the full guideline pages cited; 7 cases were corrected.
+// The seed still loads cases as drafts; they are published in Supabase.
 
 import type { CaseRecord, Citation } from "../src/lib/types";
 
@@ -14,18 +15,23 @@ const cite = (text: string, checked: Citation["checked"]): Citation => ({ text, 
 const NICHD = cite("NICHD systemic hypothermia trial protocol: cord pH and base deficit entry criteria", "full text");
 const SHANKARAN = cite("Shankaran et al. Whole-body hypothermia for neonates with hypoxic–ischemic encephalopathy. N Engl J Med 2005", "abstract");
 const HELIX = cite("Thayyil et al. Hypothermia for encephalopathy in low- and middle-income countries (HELIX). Lancet Glob Health 2021", "abstract");
-const SWEET = cite("Sweet et al. European consensus guidelines on the management of RDS, 2022 update. Neonatology 2023", "abstract");
+const SWEET = cite("Sweet et al. European consensus guidelines on the management of RDS, 2022 update. Neonatology 2023", "full text");
 const NINOS = cite("Neonatal Inhaled Nitric Oxide Study Group (NINOS). N Engl J Med 1997", "abstract");
+const NHS_AMMONIA = cite("NHS Scotland neonatal hyperammonaemia guideline (sampling, glucose target, dialysis threshold)", "full text");
 const FORNY = cite("Forny et al. Guidelines for methylmalonic and propionic acidaemia, first revision. J Inherit Metab Dis 2021", "full text");
 const VDBUNDER = cite("van den Bunder et al. Delphi consensus on preoperative care in pyloric stenosis. Eur J Pediatr Surg 2020", "abstract");
-const WHO_PLAN_C = cite("WHO treatment of diarrhoea, Plan C (standard practice; not checked against the full guideline text)", "not checked");
-const WEISS = cite("Weiss et al. Surviving Sepsis Campaign international guidelines for children. Pediatr Crit Care Med 2020", "abstract");
+const WHO_PLAN_C = cite("MSF medical guidelines: WHO rehydration plans (Plan C volumes and timing)", "full text");
+const WHO_ZINC = cite("WHO eLENA: Zinc in the management of diarrhoea", "full text");
+const WEISS = cite("Weiss et al. Surviving Sepsis Campaign international guidelines for children. Pediatr Crit Care Med 2020", "full text");
+const SCCM_VASO = cite("SCCM summary of the paediatric vasoactive recommendations (Surviving Sepsis Campaign)", "full text");
 const RUMAN = cite("Ruman-Colombier et al. Lactic acidosis in acute childhood asthma. Eur J Pediatr 2021", "abstract");
+const RCH_ASTHMA = cite("RCH Melbourne clinical practice guideline: Acute asthma (magnesium, salbutamol toxicity, blood gas use)", "full text");
 const COLOMBO = cite("Colombo et al. Lactic acidosis after nebulised salbutamol in a child. J Med Case Rep 2022", "abstract");
 const ISPAD = cite("Glaser et al. ISPAD clinical practice consensus guidelines 2022: DKA and HHS. Pediatr Diabetes 2022", "abstract");
 const RCH_DKA = cite("RCH Melbourne clinical practice guideline: Diabetic ketoacidosis (criteria, severity, corrected sodium)", "full text");
 const WRIGHT = cite("Wright, Body, Lutman. Management of diabetic ketoacidosis in children. BJA Education 2023", "full text");
 const YILDIZDAS = cite("Yildizdaş et al. Correlation of simultaneously obtained capillary, venous and arterial blood gases in a PICU. Arch Dis Child 2004", "abstract");
+const MSD_SALICYLATE = cite("MSD Manual: Aspirin and other salicylate poisoning", "full text");
 const EXTRIP = cite("Juurlink et al. EXTRIP recommendations for extracorporeal treatment in salicylate poisoning. Ann Emerg Med 2015", "abstract");
 
 const base = {
@@ -102,16 +108,16 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "How would you judge her oxygenation?",
         answer:
-          "pO2 45 on FiO2 0.50 is low, even against the usual preterm target of about 50 to 70 mmHg. She needs FiO2 well above room air to stay near 90% saturation.",
+          "SpO2 89% on FiO2 0.50 is below the 90 to 94% target the European RDS guideline sets for preterm babies on oxygen, and pO2 45 is low. Even with half her inspired air as oxygen, she is not reaching target.",
       },
       {
         prompt: "What is the next step?",
         answer:
-          "This is RDS failing CPAP. The European RDS guideline (2022 update) advises surfactant when FiO2 stays above 0.30 on CPAP of at least 6 cmH2O; give it by a less invasive method or INSURE, and intubate if pCO2 keeps rising or apnoea follows. Start caffeine.",
+          "This is RDS failing CPAP. The European RDS guideline (2022 update) advises surfactant when FiO2 stays above 0.30 on CPAP of at least 6 cmH2O; in a baby breathing on CPAP the preferred method is LISA (less invasive surfactant administration). Intubate if pCO2 keeps rising or apnoea follows. Start caffeine, which the guideline advises routinely below 32 weeks.",
       },
     ],
     citations: [SWEET],
-    review_notes: "Surfactant threshold not checked against the full guideline text.",
+    review_notes: null,
   },
   {
     ...base,
@@ -138,7 +144,7 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "Classify the acid–base disorder.",
         answer:
-          "Mixed acidosis. For pCO2 52, acute respiratory acidosis predicts HCO3 about 25; the measured 21.5 and lactate 4.0 add a metabolic (lactic) acidosis from poor oxygen delivery.",
+          "Mixed acidosis. For pCO2 52, acute respiratory acidosis predicts HCO3 about 23 from a newborn baseline of about 22 (25 from the older-child baseline of 24). The measured 21.5, BE −5 and lactate 4.0 add a metabolic (lactic) acidosis from poor oxygen delivery.",
       },
       {
         prompt: "Calculate the oxygenation index (OI) and interpret it.",
@@ -195,11 +201,11 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "What are the first steps?",
         answer:
-          "Stop protein feeds and stop catabolism with IV dextrose (with insulin if glucose rises) and adequate calories. Send blood before treatment for plasma amino acids, acylcarnitines (tandem mass spectrometry), urine organic acids, vitamin B12 and homocysteine. Give levocarnitine (about 100 mg/kg/day) and repeat ammonia every 3 to 4 hours. Call the metabolic team and prepare for dialysis if ammonia keeps rising. Send ammonia free-flowing, on ice, and run it within 30 minutes.",
+          "Stop protein feeds and stop catabolism with 10% dextrose and adequate calories, aiming for glucose 6 to 10 mmol/L; if glucose rises above 14, add insulin rather than cutting the dextrose. Send blood before treatment for plasma amino acids, acylcarnitines (tandem mass spectrometry), urine organic acids, vitamin B12 and homocysteine. Give levocarnitine with the metabolic team’s advice (100 mg/kg/day in the MMA and PA guideline) and repeat ammonia every 3 to 4 hours. Plan dialysis or haemofiltration if ammonia stays above 400 µmol/L despite treatment, or if encephalopathy develops. Send ammonia as a free-flowing venous or arterial sample, on ice, reaching the lab within 20 minutes; capillary samples are not acceptable.",
       },
     ],
-    citations: [FORNY],
-    review_notes: null,
+    citations: [FORNY, NHS_AMMONIA],
+    review_notes: "Ammonia every 3 to 4 hours rests on standard practice rather than a guideline page.",
   },
   {
     ...base,
@@ -281,11 +287,11 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "What is the next step?",
         answer:
-          "This is severe dehydration (WHO Plan C). Give Ringer’s lactate 100 mL/kg: for a child of 12 months or more, 30 mL/kg in 30 minutes, then 70 mL/kg over 2½ hours, reassessing as you go. Add potassium once she passes urine, start ORS as soon as she can drink, and give zinc for 14 days. Bicarbonate is not needed; the acidosis corrects as perfusion returns.",
+          "This is severe dehydration (WHO Plan C). Give Ringer’s lactate 100 mL/kg: for a child of 12 months or more, 30 mL/kg in 30 minutes, then 70 mL/kg over 2½ hours, reassessing as you go. Add potassium once she passes urine, start ORS at about 5 mL/kg/hour as soon as she can drink, and give zinc 20 mg a day for 10 to 14 days. Bicarbonate is not needed; the acidosis corrects as perfusion returns.",
       },
     ],
-    citations: [WHO_PLAN_C],
-    review_notes: "WHO Plan C volumes not checked against the full guideline text.",
+    citations: [WHO_PLAN_C, WHO_ZINC],
+    review_notes: null,
   },
   {
     ...base,
@@ -311,7 +317,7 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "Calculate the anion gap, then correct it for albumin.",
         answer:
-          "Anion gap = 136 − (110 + 12) = 14, which looks normal. Albumin is an unmeasured anion, so correct for it: 14 + 2.5 × (4.0 − 2.4) = 18 (high).",
+          "Anion gap = 136 − (110 + 12) = 14, only just above the normal 8 to 12 and easy to dismiss. Albumin is an unmeasured anion, so correct for it: 14 + 2.5 × (4.0 − 2.4) = 18 (high).",
       },
       {
         prompt: "Use the delta ratio. How many processes are there?",
@@ -321,11 +327,11 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "What is the next step?",
         answer:
-          "This is fluid-refractory cold shock. Start adrenaline (a peripheral line is acceptable while central access is arranged) and give antibiotics within the first hour if not already given. The Surviving Sepsis Campaign paediatric guideline (2020) suggests balanced crystalloids such as Ringer’s lactate over 0.9% saline, and suggests against bicarbonate for hypoperfusion-related acidaemia. Trend lactate and reassess for fluid overload before any further bolus.",
+          "This is fluid-refractory cold shock. Start a vasoactive infusion and give antibiotics within the first hour if not already given. The Surviving Sepsis Campaign paediatric guideline (2020) suggests adrenaline or noradrenaline over dopamine but names no first choice; adrenaline is a common pick in cold shock, and many units start a dilute infusion through a peripheral vein while central access is arranged. The same guideline suggests balanced crystalloids such as Ringer’s lactate over 0.9% saline. Bicarbonate does not treat hypoperfusion; lactate falls as perfusion returns. Trend lactate and reassess for fluid overload before any further bolus.",
       },
     ],
-    citations: [WEISS],
-    review_notes: "Balanced fluids and bicarbonate advice not checked against the full guideline text.",
+    citations: [WEISS, SCCM_VASO],
+    review_notes: null,
   },
   {
     ...base,
@@ -352,16 +358,16 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "Why is a pCO2 of 48 alarming in this child?",
         answer:
-          "A child in acute asthma breathes fast and should have a low pCO2. A normal or rising pCO2, a quieter chest and tiredness mean he is tiring, not improving. This is impending respiratory failure.",
+          "A child in acute asthma breathes fast and should have a low pCO2. A normal or rising pCO2, a quieter chest and tiredness mean he is tiring, not improving. This is impending respiratory failure. A blood gas is not routine in acute asthma and can distress the child; it is justified here because he is not improving.",
       },
       {
         prompt: "Where does the lactate come from, and what is the next step?",
         answer:
-          "Lactate 4.5 with high glucose and low potassium fits beta-agonist (salbutamol) effect; published paediatric series describe this often in acute asthma. Do not add more salbutamol just to treat fast breathing driven by lactic acidosis. Move him to PICU, give IV magnesium sulphate (40 to 50 mg/kg over 20 minutes), follow the unit protocol for IV bronchodilators, replace potassium, and prepare for intubation by the most experienced person if he keeps tiring.",
+          "Lactate 4.5 with high glucose and low potassium fits beta-agonist (salbutamol) effect; published paediatric series describe this often in acute asthma. Do not add more salbutamol just to treat fast breathing driven by lactic acidosis. Move him to PICU, give IV magnesium sulphate 50 mg/kg (0.2 mmol/kg, maximum 8 mmol, which is 2 g), follow the unit protocol for IV bronchodilators, replace potassium, and prepare for intubation by the most experienced person if he keeps tiring.",
       },
     ],
-    citations: [RUMAN, COLOMBO],
-    review_notes: "Magnesium dose not checked against the full guideline text.",
+    citations: [RCH_ASTHMA, RUMAN, COLOMBO],
+    review_notes: null,
   },
   {
     ...base,
@@ -433,7 +439,7 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "What are the treatment priorities?",
         answer:
-          "Give activated charcoal if the airway is safe, IV fluids and potassium, then IV sodium bicarbonate to make the urine alkaline (target urine pH 7.5 to 8.0), keeping blood pH no higher than about 7.55. Alkalinisation fails while she is hypokalaemic. Repeat salicylate levels every 2 to 4 hours until clearly falling, and check glucose. Avoid intubation if possible; if it is needed, match her high breathing rate on the ventilator. Once medically stable, she needs a mental health assessment and safety plan before discharge.",
+          "Give activated charcoal if the airway is safe, IV fluids and potassium, then IV sodium bicarbonate to make the urine alkaline (target urine pH 7.5 to 8.5), with potassium in the infusion: alkalinisation fails while she is hypokalaemic. Repeat salicylate levels until they are clearly falling, since a rising level means absorption is continuing, and check glucose. Avoid intubation if possible; if it is needed, match her high breathing rate on the ventilator and plan dialysis with the critical care team. Once medically stable, she needs a mental health assessment and safety plan before discharge.",
       },
       {
         prompt: "When would she need haemodialysis?",
@@ -441,7 +447,7 @@ export const bloodGasBatch1: CaseRecord[] = [
           "The EXTRIP workgroup recommends extracorporeal treatment for altered mental status, new hypoxaemia needing oxygen, failure of standard therapy, salicylate above 100 mg/dL (above 90 with impaired kidney function), and suggests it at pH ≤ 7.20. She meets none of these now; recheck as levels may still rise.",
       },
     ],
-    citations: [EXTRIP],
-    review_notes: "Urine alkalinisation target not checked against the full guideline text.",
+    citations: [EXTRIP, MSD_SALICYLATE],
+    review_notes: null,
   },
 ];

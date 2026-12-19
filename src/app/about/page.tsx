@@ -17,8 +17,9 @@ export default function AboutPage() {
         ECG cases will use openly licensed images, each shown with its licence and credit.
       </p>
       <p>
-        A clinician checks every case before it is published. The cases follow NMC competencies and the
-        style of DNB and NEET-SS questions.
+        Cases are written and checked by AI (Claude) against the published guidelines each case cites,
+        before they are published. The cases follow NMC competencies and the style of DNB and NEET-SS
+        questions. Please use the report button on any case that looks wrong or unclear.
       </p>
       <h2>Reporting a problem</h2>
       <p>

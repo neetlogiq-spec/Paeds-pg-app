@@ -50,4 +50,5 @@ jobs:
           for f in supabase/migrations/*.sql; do run "$f"; done
           run supabase/seed.sql
           run supabase/seed.sql
+          for f in supabase/updates/*.sql; do run "$f"; done
           run supabase/tests/security.sql

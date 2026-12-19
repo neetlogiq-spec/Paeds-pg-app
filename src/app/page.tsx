@@ -16,7 +16,7 @@ export default function Home() {
       <h1>Practice cases for paediatric residents</h1>
       <p className="muted">
         Work through real-world blood gases, X-rays and ECGs, from the labour room to the PICU. Every
-        case is checked by a clinician before it goes live.
+        case is checked against published guidelines before it goes live.
       </p>
 
       <h2>Modules</h2>

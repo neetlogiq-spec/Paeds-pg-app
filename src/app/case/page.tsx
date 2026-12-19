@@ -54,6 +54,11 @@ function CaseView() {
         {c.status === "draft" ? <span className="chip draft">Draft, not reviewed</span> : null}
       </p>
 
+      <p className="small muted" role="note">
+        Written and checked by AI (Claude) against the guidelines listed below. If something looks wrong,
+        please use the report button at the end of the case.
+      </p>
+
       <p className="vignette">{c.vignette}</p>
       <GasTable samples={c.samples} />
       {c.extra_findings ? <p>{c.extra_findings}</p> : null}

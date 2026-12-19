@@ -96,6 +96,14 @@ The case slugs are `bg01-cord-gas-birth-asphyxia`, `bg02-preterm-rds-cpap`, `bg0
 You can fix a typo straight away in **Table Editor → cases**. The change shows on the site within
 seconds.
 
+To change cases that are already in Supabase from the content files, generate an update file (the
+seed skips existing cases) and run it in the SQL Editor. It changes content only, so published cases
+stay published:
+
+```bash
+npx tsx scripts/build-case-update.ts supabase/updates/YYYYMMDD_name.sql "What changed" slug-one slug-two
+```
+
 ### 6. Read the reports
 
 Open **Table Editor → reports**. Each row has the case, the message and the time. No name or email is
