@@ -28,7 +28,7 @@ export const modules: ModuleRecord[] = [
   {
     slug: "ecg",
     title: "ECG",
-    description: "Real paediatric and adolescent ECGs, read step by step.",
+    description: "Real ECGs from newborns to teenagers, read step by step.",
     status: "live",
     sort_order: 4,
   },

@@ -64,11 +64,12 @@ describe("seed.sql", () => {
   });
 });
 
-describe("ECG batch 1", () => {
+describe("ECG batches 1 and 2", () => {
   const ecg = allCases.filter((c) => c.module === "ecg");
 
-  it("has ten drafts, each with at least one tracing and no gas samples", () => {
-    expect(ecg).toHaveLength(10);
+  it("has eighteen drafts (ten older children, eight newborns and infants), each with at least one tracing and no gas samples", () => {
+    expect(ecg).toHaveLength(18);
+    expect(ecg.filter((c) => c.age_group === "newborn" || c.age_group === "infant")).toHaveLength(8);
     for (const c of ecg) {
       expect(c.status, c.slug).toBe("draft");
       expect(c.samples, c.slug).toHaveLength(0);
@@ -83,10 +84,10 @@ describe("ECG batch 1", () => {
         const file = path.join(__dirname, "..", "public", img.src ?? "");
         expect(fs.existsSync(file), file).toBe(true);
         expect(img.alt.length, c.slug).toBeGreaterThan(20);
-        expect(img.credit, c.slug).toMatch(/PhysioNet/);
+        expect(img.credit, c.slug).toMatch(/PhysioNet|ZZU pECG dataset/);
         expect(img.licence, c.slug).toMatch(/^(CC BY 4\.0|ODC-By 1\.0)$/);
         expect(img.caption, c.slug).toMatch(/written for teaching/);
-        expect(img.source_url, c.slug).toMatch(/^https:\/\/physionet\.org\/content\//);
+        expect(img.source_url, c.slug).toMatch(/^https:\/\/(physionet\.org\/content\/|doi\.org\/10\.6084\/m9\.figshare\.27078763$)/);
       }
     }
   });

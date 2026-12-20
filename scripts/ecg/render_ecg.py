@@ -7,6 +7,8 @@ plus a 10-second lead II strip at 25 mm/s.
 usage (see README.md in this folder for the exact commands used):
   render_ecg.py lz  <record> <start_seconds> <out.png> [title]   Leipzig set
   render_ecg.py ptb <filename_hr> <out.png> [title]              PTB-XL
+  render_ecg.py zzu <local/path/Pxxxxx_Eyy> <start_seconds> <out.png> [title]
+                                                                 ZZU pECG (figshare)
 environment: DPI (default 130; the app uses 230), GAIN in mm/mV (default 10),
 FOOTER (source line printed top right).
 needs: numpy, scipy, matplotlib
@@ -50,6 +52,21 @@ def ptb(fn):
     names=[{'AVR':'aVR','AVL':'aVL','AVF':'aVF'}.get(x,x) for x in names]
     return {nm: mv[:,k] for k,nm in enumerate(names)}, fs
 
+def zzu(path, start, dur=10.0):
+    """Zhengzhou ZZU pECG record (WFDB format 16, 500 Hz), read from a local
+    copy of the figshare archive. Under-7s often have 9 leads (no V2/V4/V6)."""
+    hea=open(path+'.hea').read().splitlines()
+    nsig, fs = int(hea[0].split()[1]), float(hea[0].split()[2])
+    names, gains, bases = [], [], []
+    for l in hea[1:1+nsig]:
+        f=l.split(); g=f[2].split('/')[0]
+        names.append({'AVR':'aVR','AVL':'aVL','AVF':'aVF'}.get(f[-1],f[-1]))
+        gains.append(float(g.split('(')[0])); bases.append(float(g.split('(')[1].rstrip(')')) if '(' in g else 0.0)
+    v=np.fromfile(path+'.dat',dtype='<i2').reshape(-1,nsig).astype(float)
+    i0=int(start*fs); v=v[i0:i0+int(dur*fs)]
+    mv=(v-np.array(bases))/np.array(gains)
+    return {nm: mv[:,k] for k,nm in enumerate(names)}, fs
+
 def clean(x, fs):
     b,a=butter(2,[0.5/(fs/2),40/(fs/2)],btype='band')
     return filtfilt(b,a,x-np.median(x))
@@ -66,6 +83,8 @@ def draw(sig, fs, out, title='', rhythm='II', speed=25, gain=10, dpi=130, footer
     for y in np.arange(0,H+0.1,1): ax.axhline(y,color='#f6c9c9' if y%5 else '#e88f8f',lw=0.3 if y%5 else 0.7,zorder=0)
     t=np.arange(len(sig['II']))/fs
     layout=[['I','aVR','V1','V4'],['II','aVL','V2','V5'],['III','aVF','V3','V6']]
+    if 'V2' not in sig:  # 9-lead record: three columns of 3.3 s
+        layout=[['I','aVR','V1'],['II','aVL','V3'],['III','aVF','V5']]; col=dur/3
     for r,row in enumerate(layout):
         y0=H-8-rowh*(r+0.5)
         for c,ld in enumerate(row):
@@ -83,7 +102,9 @@ def draw(sig, fs, out, title='', rhythm='II', speed=25, gain=10, dpi=130, footer
 if __name__=='__main__':
     dpi=int(os.environ.get('DPI','130')); footer=os.environ.get('FOOTER','')
     kind=sys.argv[1]
-    if kind=='lz':
+    if kind=='zzu':
+        s,fs=zzu(sys.argv[2], float(sys.argv[3])); out=sys.argv[4]; title=sys.argv[5] if len(sys.argv)>5 else ''
+    elif kind=='lz':
         s,fs=lz(sys.argv[2], float(sys.argv[3])); out=sys.argv[4]; title=sys.argv[5] if len(sys.argv)>5 else ''
     else:
         s,fs=ptb(sys.argv[2]); out=sys.argv[3]; title=sys.argv[4] if len(sys.argv)>4 else ''
