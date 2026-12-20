@@ -3,8 +3,8 @@
 
 do $$
 begin
-  if (select count(*) from public.cases) <> 30 then
-    raise exception 'expected 30 seeded cases (10 blood gas, 10 X-ray, 10 ECG)';
+  if (select count(*) from public.cases) <> 38 then
+    raise exception 'expected 38 seeded cases (10 blood gas, 10 X-ray, 18 ECG)';
   end if;
   if (select jsonb_array_length(images) from public.cases where slug = 'xr07-nec-preterm-day4') <> 1 then
     raise exception 'the X-ray case should carry its image';
