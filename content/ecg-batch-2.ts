@@ -1,4 +1,5 @@
-// ECG cases, batch 2: eight real newborn and infant ECGs with teaching
+// ECG cases, batch 2: real newborn and infant ECGs (cases 11–19) and one
+// adolescent hyperkalaemia ECG (case 20), with teaching
 // stories written for this app (20 Dec 2026).
 //
 // Tracings: ZZU pECG dataset (Tan et al., Sci Data 2025;12:867), recorded in
@@ -24,6 +25,8 @@ const PACES_CIED = cite("Shah et al. 2021 PACES expert consensus statement on th
 const TEXTER = cite("Texter et al. Atrial flutter in infants. J Am Coll Cardiol 2006;48:1040–6", "abstract");
 const SCHWARTZ = cite("Schwartz et al. Prevalence of the congenital long-QT syndrome. Circulation 2009;120:1761–7 (ECG screening of 44,596 infants; QTc above 470 ms)", "abstract");
 const CHENG = cite("Cheng et al. Neonatal hypocalcemia: common, uncommon, and rare etiologies. NeoReviews 2023;24:e217–28", "abstract");
+const DALY = cite("Daly and Farrington. Hypokalemia and hyperkalemia in infants and children: pathophysiology and treatment. J Pediatr Health Care 2013;27:486–96", "abstract");
+const DEWI = cite("Dewi and Dharmadjati. Short QT syndrome: the current evidences of diagnosis and management. J Arrhythm 2020;36:962–6 (tall, peaked T waves that mimic hyperkalaemia)", "abstract");
 const AVSAR = cite("Avşar et al. Maternal-infant vitamin D coupling and neonatal hypocalcemia: a six-year cohort. BMC Pediatr 2026;26:134 (definitions of neonatal hypocalcaemia)", "abstract");
 
 const ZZU_URL = "https://doi.org/10.6084/m9.figshare.27078763";
@@ -382,5 +385,88 @@ export const ecgBatch2: CaseRecord[] = [
     credit_line: zzuCredit("record P06147_E01"),
     review_notes:
       "Dataset diagnosis: tetralogy of Fallot; ECG statements: right atrial enlargement, right ventricular hypertrophy. P waves measured here are not tall (about 0.15 mV in II), so the case does not mention atrial enlargement. The murmur, spells and saturation are invented.",
+  },
+  {
+    ...base,
+    slug: "ec19-wide-complex-tachycardia-1-month",
+    sort_order: 19,
+    title: "A 1-month-old with a fast, wide-complex rhythm",
+    age_group: "infant",
+    age_label: "1 month",
+    teaching_point: "Wide-complex tachycardia in an infant: treat it as VT, and compare with the baby's own QRS",
+    vignette:
+      "A 1-month-old boy is brought in pale and irritable after a day of poor feeding. His heart rate is about 195 per minute and his capillary refill is 3 seconds; he has a pulse and his blood pressure is holding. The first ECG was recorded on arrival. The second, from the next day, shows his own QRS once the wide-complex rhythm had stopped.",
+    images: [
+      zzu("P02388_E03", "ec19-wide-tachycardia.png", "9-lead ECG of a 1-month-old boy: regular tachycardia at about 195 per minute with wide QRS complexes, negative in II, III and aVF and in V1.", "ECG of a 1-month-old boy during the tachycardia (9 leads)."),
+      zzu("P02388_E01", "ec19-next-day.png", "9-lead ECG of the same boy the next day: narrow QRS complexes with a tall R wave in V1 and a positive QRS in III and aVF.", "ECG of the same boy the next day (9 leads)."),
+    ],
+    questions: [
+      {
+        prompt: "Describe the first ECG: rate, regularity and QRS width.",
+        answer:
+          "A regular tachycardia with an R–R interval of about 0.30 s, a rate of about 195 per minute. The QRS is wide for a 1-month-old, about 0.10 s (normal at this age is under about 0.07–0.08 s). It is negative in II, III and aVF (a superior axis), a broad positive complex in I and a deep QS in V1.",
+      },
+      {
+        prompt: "Compare it with the second ECG. What has changed, and why does that matter?",
+        answer:
+          "The next day the QRS is narrow (about 0.05 s) with the normal infant pattern: a tall R in V1, a deep S in I and positive complexes in III and aVF. The QRS during the tachycardia is a completely different shape and axis. A wide QRS that looks nothing like the child's own conducted beats points strongly to a ventricular origin: ventricular tachycardia (VT). The source labels the first tracing VT.",
+      },
+      {
+        prompt: "No clear P waves are seen during the tachycardia. Does that rule out VT?",
+        answer:
+          "No. AV dissociation, fusion beats and capture beats confirm VT when you see them, but they are often hidden at fast rates in small babies. Their absence does not make the rhythm supraventricular. In infants, VT can also run at rates close to sinus tachycardia, so the rate alone does not separate them. Any regular wide-complex tachycardia in a child should be treated as VT until proven otherwise.",
+      },
+      {
+        prompt: "He has a pulse but poor perfusion. What do you do, and what do you look for next?",
+        answer:
+          "Get senior and cardiology help early and attach the defibrillator pads. If he becomes hypotensive or his perfusion worsens, give synchronised cardioversion at 0.5–1 J/kg, then 2 J/kg. If he is stable enough to wait, a regular, monomorphic rhythm can be tested with adenosine, and amiodarone or procainamide are options under expert guidance; do not give both together. Then look for a cause: potassium, calcium and magnesium, blood gas, troponin and an echo for myocarditis, cardiomyopathy, a tumour or structural heart disease.",
+      },
+    ],
+    citations: [PALS_TACHY, PALS_2025, EHRA_AEPC, ZZU_CITE],
+    licence: ZZU_LICENCE,
+    credit_line: zzuCredit("records P02388_E03 and P02388_E01"),
+    review_notes:
+      "Both tracings are from the same boy in the dataset: age 31 days labelled 'ventricular tachycardia'; age 32 days labelled 'sinus tachycardia', 'right ventricular hypertrophy'. The second tracing's rate is also about 200 per minute; its P waves are not clearly seen, so the case says only that it shows his own narrow QRS. No AV dissociation could be shown on the first tracing, and the case says so. The clinical story is invented. Doses are from the 2025 PALS tachycardia algorithm.",
+  },
+  {
+    ...base,
+    slug: "ec20-hyperkalaemia-14-years",
+    sort_order: 20,
+    title: "Tall T waves in a 14-year-old with kidney failure",
+    age_group: "adolescent",
+    age_label: "14 years",
+    teaching_point: "Hyperkalaemia: tall, narrow, peaked T waves, then loss of P waves, then a wide QRS",
+    vignette:
+      "A 14-year-old girl with acute kidney injury has passed very little urine for a day and feels weak. Her potassium result is not back yet, but her ECG is below.",
+    images: [
+      zzu("P02285_E02", "ec20-high-potassium-14y.png", "12-lead ECG of a 14-year-old girl: tall, narrow, peaked T waves in I, II and V2 to V5, no visible P waves and narrow QRS complexes.", "ECG of a 14-year-old girl."),
+    ],
+    questions: [
+      {
+        prompt: "Describe the T waves.",
+        answer:
+          "They are tall, narrow-based, symmetrical and pointed ('tented'), most striking in V2 to V4, where they reach about 1.2–1.4 mV, far taller than the R waves in those leads. In lead I, too, the T wave is taller than the R wave. This is the classic early ECG sign of hyperkalaemia.",
+      },
+      {
+        prompt: "What do you notice before each QRS complex? Measure the rate and QRS width.",
+        answer:
+          "No P waves can be seen: the baseline is flat between the end of the T wave and the next QRS. The rhythm is regular at about 125 per minute, and the QRS is still narrow (about 0.06 s). As potassium rises, P waves flatten and disappear; a junctional rhythm can look the same. Either way, the missing P waves suggest this is more than the earliest stage.",
+      },
+      {
+        prompt: "In what order do the ECG changes of hyperkalaemia usually appear as potassium rises?",
+        answer:
+          "Peaked T waves first; then a longer PR interval and flattening and loss of P waves; then a widening QRS; then a sine-wave pattern, and finally ventricular fibrillation or asystole. The sequence is a guide only: the ECG does not track the potassium level closely, and some children arrest with few warning changes. A haemolysed sample can give a falsely high potassium, so a typical ECG helps you believe the result.",
+      },
+      {
+        prompt: "What are the first steps in treatment, and what else can cause tall peaked T waves?",
+        answer:
+          "Put her on a cardiac monitor and stop all potassium intake. With ECG changes, give IV calcium (gluconate) to stabilise the heart muscle; it does not lower potassium. Then move potassium into cells with IV insulin and glucose and nebulised salbutamol, and remove it from the body with potassium binders, diuretics if she passes urine, or dialysis in kidney failure. Follow your unit protocol for doses and recheck potassium and glucose often. Tall, peaked T waves are also seen in short QT syndrome and sometimes as a normal variant in young people, so always read the ECG with the potassium result.",
+      },
+    ],
+    citations: [DALY, DEWI, ZZU_CITE],
+    licence: ZZU_LICENCE,
+    credit_line: zzuCredit("record P02285_E02"),
+    review_notes:
+      "Dataset labels: T-wave abnormality, hyperkalaemia; diagnosis field 'otherwise diseases'. No potassium value is available. The same girl's next recording (P02285_E01, not used) is labelled ectopic atrial tachycardia, junctional tachycardia and AV dissociation, so the missing P waves here may reflect a junctional rhythm; the case gives both explanations. QTc is about 0.39 s, so short QT is mentioned only as a differential. No infant or toddler recording labelled hyperkalaemia was clean enough, so this case uses an adolescent. The kidney story is invented; no doses are given on purpose.",
   },
 ];

@@ -57,3 +57,13 @@ did not clearly show its label): P05603_E01, P07578_E02 (normal newborn),
 P00915_E01, P05571_E01 (flutter), P07529_E01 (long QT), hyperkalaemia records
 P02395_E01, P06088_E01, P08068_E01, VT records P06125_*, P01002_E01,
 P10058_E02 (dextrocardia), P10029_* (AVSD), P01842_E06 (blocked atrial beats).
+
+Added 21 Dec 2026 (infant VT and hyperkalaemia; whole ZZU set screened, 389
+hyperkalaemia records ranked by T-wave height and width, VT records under 3 years
+checked by eye):
+
+```sh
+FOOTER="$F P02388_E03" $P zzu $Z/P02/P02388/P02388_E03 3 public/images/ecg/ec19-wide-tachycardia.png "Boy, 1 month: during the tachycardia"
+FOOTER="$F P02388_E01" $P zzu $Z/P02/P02388/P02388_E01 0 public/images/ecg/ec19-next-day.png "Same boy, next day"
+FOOTER="$F P02285_E02" $P zzu $Z/P02/P02285/P02285_E02 3 public/images/ecg/ec20-high-potassium-14y.png "Girl, 14 years"
+```

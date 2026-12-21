@@ -67,9 +67,9 @@ describe("seed.sql", () => {
 describe("ECG batches 1 and 2", () => {
   const ecg = allCases.filter((c) => c.module === "ecg");
 
-  it("has eighteen drafts (ten older children, eight newborns and infants), each with at least one tracing and no gas samples", () => {
-    expect(ecg).toHaveLength(18);
-    expect(ecg.filter((c) => c.age_group === "newborn" || c.age_group === "infant")).toHaveLength(8);
+  it("has twenty drafts, nine of them newborns and infants, each with at least one tracing and no gas samples", () => {
+    expect(ecg).toHaveLength(20);
+    expect(ecg.filter((c) => c.age_group === "newborn" || c.age_group === "infant")).toHaveLength(9);
     for (const c of ecg) {
       expect(c.status, c.slug).toBe("draft");
       expect(c.samples, c.slug).toHaveLength(0);
