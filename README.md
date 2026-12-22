@@ -1,8 +1,19 @@
 # Paeds PG
 
-A free practice app for our department's paediatric postgraduate residents. The first release covers
-**blood gases** (ABG and VBG cases plus acid–base calculators). X-ray and ECG show as "coming soon" until
-their first batches pass clinical review.
+A free practice app for our department's paediatric postgraduate residents: 60 cases on **blood gases,
+X-rays and ECGs**, all answered before the answer is shown.
+
+- **Cases:** answer, check, mark yourself. Missed cases come back the next day, and known ones later
+  (3, 7, 21, then 60 days). Nothing on the page or in the link names the diagnosis first.
+- **ECG and X-ray viewer:** zoom, on-screen calipers in seconds and mV, march-out, QTc; invert and
+  contrast for films.
+- **Gas drill:** endless generated gases at three levels, marked step by step.
+- **Timed exam:** an OSCE-style circuit with a bell, then marking against the model answers.
+- **Reference:** reading guides, calculators, a whole-gas reader, and ECG limits from 1 to 19 years.
+- **Offline:** the app and case text are saved on the first visit. Images are saved on request.
+
+Progress, notes and exam answers stay in the resident's browser. There are no accounts, and none of it
+is sent anywhere.
 
 - **Web app:** Next.js 16 with TypeScript. It's mobile-first, so residents can use it on their phones.
 - **Database:** Supabase (Postgres). It holds modules, cases, image credits and anonymous reports.
@@ -20,9 +31,14 @@ public key, and row-level security decides what residents can see.
 | Case content | `content/*.ts` | Each case is one typed record: vignette, gas values as fields, questions, worked answers, sources, licence and credit line. |
 | Seed | `supabase/seed.sql` | Generated from `content/` by `npm run seed:build`. It loads the cases into Supabase as **drafts**. |
 | Schema and rules | `supabase/migrations/` | Tables, and row-level security: residents can read only **published** cases and can send reports, but they can't read the reports. |
-| Pages | `src/app/` | Home with four modules, case lists (`/module/?slug=abg`), the case and quiz view with answers to reveal (`/case/?slug=…`), calculators, and About. |
-| Formulas | `src/lib/acidbase.ts` | Anion gap, albumin correction, delta ratio, Winter's and other compensation rules, urine anion gap, oxygenation index, corrected sodium and the chloride effect. All are tested against the worked cases. |
-| Reports | `src/components/ReportButton.tsx` | The "Report a problem" button on every case saves an anonymous note (case and message only) straight to Supabase. |
+| Pages | `src/app/` | Home, the case list (`/cases/?m=ecg`), a case (`/case/?c=bg04`), drill, exam, progress, reference pages and calculators. Older `/module/?slug=` and `/case/?slug=` links still work. |
+| Case loading | `src/lib/data.ts`, `src/lib/library.tsx` | Fetches all published cases once, and keeps a copy on the device. |
+| Practice | `src/lib/progress.ts`, `drill.ts`, `exam.ts` | When a case comes back, how drill gases are made, and the exam clock. Progress is in `localStorage`. |
+| Gas reader | `src/lib/gas.ts` | Reads a gas by the 7-step method. The drill and the calculator both use it. |
+| ECG limits | `content/ecg-normals.ts`, `src/lib/ecg.ts` | Limits by age and sex from Palhares et al. 2017 (CC BY 4.0), and the caliper scale. **ECG images must be 250 mm wide at 25 mm/s**, as `scripts/ecg` draws them, or the calipers will be wrong. |
+| Offline | `public/sw.js`, `scripts/build-offline.mjs` | Saves the app on the device. The build fills in the file list and version. |
+| Formulas | `src/lib/acidbase.ts` | Anion gap, albumin correction, delta ratio, Winter's and other compensation rules, urine anion gap, oxygenation index, A–a gradient, corrected sodium and the chloride effect. All are tested against the worked cases. |
+| Reports | `src/components/ReportButton.tsx` | The "Something wrong or unclear?" form on every case saves an anonymous note (case and message only) straight to Supabase. |
 | Publishing | `.github/workflows/deploy-pages.yml` | Builds the static site and publishes it to GitHub Pages. |
 
 Every case records who reviewed it in `reviewed_by`: `ai` (Claude) or `clinician`. The database
@@ -46,7 +62,7 @@ You need a free Supabase account. The site itself is published by GitHub.
 2. Open `supabase/migrations/20261218000000_initial_schema.sql` in this repository. Copy all of it, paste
    it into the editor and press **Run**. You should see "Success".
 3. Start another new query. Paste all of `supabase/seed.sql` and press **Run**. This loads the four
-   modules and the ten blood gas cases, all as drafts. Running it again is safe, because cases that
+   modules and all the cases, as drafts. Running it again is safe, because cases that
    already exist are skipped.
 
 If you use the Supabase CLI instead, `supabase link` followed by `supabase db push` and then running the
@@ -93,9 +109,7 @@ To publish a case, use either of these:
 
 To take a case down again: `select public.unpublish_case('bg01-cord-gas-birth-asphyxia');`
 
-The case slugs are `bg01-cord-gas-birth-asphyxia`, `bg02-preterm-rds-cpap`, `bg03-pphn-meconium`,
-`bg04-organic-acidaemia`, `bg05-pyloric-stenosis`, `bg06-diarrhoea-nagma`, `bg07-septic-shock-saline`,
-`bg08-acute-severe-asthma`, `bg09-dka-0-and-12-hours` and `bg10-salicylate-poisoning`.
+The slugs are in the `slug` column of the `cases` table and in `content/`.
 
 You can fix a typo straight away in **Table Editor → cases**. The change shows on the site within
 seconds.
@@ -121,8 +135,9 @@ with the code, with a "Preview" banner.
 
 ## Adding cases later
 
-1. Add a new file in `content/` for the batch, such as `blood-gas-batch-2.ts`. Copy the shape of
-   `blood-gas-batch-1.ts`, give every case a new slug and keep `status: "draft"`.
+1. Add a new file in `content/` for the batch, such as `blood-gas-batch-3.ts`. Copy the shape of
+   `blood-gas-batch-1.ts`, give every case a new slug and keep `status: "draft"`. Start each slug with
+   a new code such as `bg21`: links use only that code, so they don't give away the answer.
 2. Add the batch to `content/index.ts`.
 3. Run `npm run seed:build`, commit, and push. CI checks that every gas agrees with the
    Henderson–Hasselbalch equation and that `seed.sql` is up to date. Because the repository is
@@ -138,9 +153,6 @@ source page instead. Every image carries its source link, licence and credit, wh
 shows. When a module's first batch is published, set its `status` to `live` in
 **Table Editor → modules** (for X-ray, `supabase/updates/20261219_xray_module_live.sql` does this).
 
-The X-ray module also has a reading guide at `/xray-guide` (chest film, abdominal film, and where
-NICU tubes and lines should sit).
-
 ## Free plan notes
 
 - Supabase pauses free projects after a week without visits. Opening the dashboard restores the
@@ -154,12 +166,14 @@ npm install
 cp .env.example .env.local   # fill in the two Supabase values, or set NEXT_PUBLIC_SHOW_DRAFTS=1
 npm run dev                  # http://localhost:3000
 npm run build                # static site in out/
-npm test                     # calculator, content and report checks
+npm test                     # formulas, drill, progress, content and report checks
+npm run test:e2e             # builds the site and tests it in a browser, offline included
+npm run preview              # serve out/ on http://localhost:4173, as GitHub Pages would
 npm run typecheck
 npm run seed:build           # regenerate supabase/seed.sql after editing content/
 ```
 
-CI (GitHub Actions) runs the typecheck, tests, the seed check and a production build. It also applies
+CI (GitHub Actions) runs the typecheck, tests, the seed check, a production build and the browser tests. It also applies
 the migration and the seed to a real Postgres and checks the security rules: residents can't read
 drafts or reports, can't set a report's status, and can't publish a case.
 

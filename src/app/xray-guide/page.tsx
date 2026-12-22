@@ -16,9 +16,9 @@ const LINES: [string, string, string][] = [
 
 export default function XrayGuide() {
   return (
-    <>
-      <p className="small">
-        <Link href="/">Modules</Link> / <Link href="/module?slug=xray">X-ray</Link> / Reading X-rays
+    <div className="page guide">
+      <p className="crumb">
+        <Link href="/reference">Reference</Link>
       </p>
       <h1>How to read a paediatric X-ray</h1>
       <p className="muted">
@@ -81,9 +81,9 @@ export default function XrayGuide() {
         <table className="plain">
           <thead>
             <tr>
-              <th>Device</th>
-              <th>Where the tip should be</th>
-              <th>Common wrong places</th>
+              <th scope="col">Device</th>
+              <th scope="col">Where the tip should be</th>
+              <th scope="col">Common wrong places</th>
             </tr>
           </thead>
           <tbody>
@@ -145,10 +145,10 @@ export default function XrayGuide() {
       </ol>
       <p className="small muted">Written by AI (Claude) for this app. If something looks wrong, tell us from any case page.</p>
       <p>
-        <Link className="button" href="/module?slug=xray">
-          X-ray cases →
+        <Link className="button" href="/cases?m=xray">
+          Practise on X-ray cases
         </Link>
       </p>
-    </>
+    </div>
   );
 }

@@ -2,26 +2,31 @@
   "name": "paeds-pg-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Free learning app for paediatric postgraduate residents: blood gases first, X-ray and ECG next.",
+  "description": "Free practice app for paediatric postgraduate residents: blood gas, X-ray and ECG cases.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/build-offline.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:build": "tsx scripts/build-seed.ts",
-    "seed:check": "tsx scripts/build-seed.ts --check"
+    "seed:check": "tsx scripts/build-seed.ts --check",
+    "test:e2e": "playwright test",
+    "preview": "node scripts/serve.mjs"
   },
   "engines": {
     "node": ">=20.9"
   },
   "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

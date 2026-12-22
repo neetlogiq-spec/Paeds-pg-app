@@ -1,3 +1,5 @@
+import { Chem } from "./Chem";
+
 export const METHOD_STEPS = [
   "Is the pH acidaemic, alkalaemic or normal?",
   "Is the primary process respiratory (pCO2) or metabolic (HCO3)?",
@@ -12,7 +14,9 @@ export function MethodSteps() {
   return (
     <ol>
       {METHOD_STEPS.map((s) => (
-        <li key={s}>{s}</li>
+        <li key={s}>
+          <Chem>{s}</Chem>
+        </li>
       ))}
     </ol>
   );

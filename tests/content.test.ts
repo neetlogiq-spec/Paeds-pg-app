@@ -17,6 +17,12 @@ describe("bundled cases", () => {
     }
   });
 
+  it("have a unique short code, which links use so they don't name the diagnosis", () => {
+    const codes = allCases.map((c) => c.slug.split("-")[0]);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes) expect(code).toMatch(/^[a-z]{2}\d{2}$/);
+  });
+
   it("are never published without a reviewer", () => {
     for (const c of allCases) {
       if (c.status === "published") expect(c.reviewed_by, c.slug).not.toBeNull();

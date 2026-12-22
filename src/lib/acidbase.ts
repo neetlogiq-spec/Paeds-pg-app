@@ -148,3 +148,20 @@ export function compareToRange(measured: number, r: Range): "below" | "within" |
   if (measured > r.high) return "above";
   return "within";
 }
+
+/**
+ * Alveolar–arterial oxygen gradient in mmHg, at sea level:
+ * PAO2 = FiO2 × (760 − 47) − PaCO2 / 0.8.
+ */
+export function alveolarArterialGradient(fio2: number, paco2: number, pao2: number): number {
+  assertFinite(fio2, paco2, pao2);
+  if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be a fraction between 0.21 and 1");
+  return round1(fio2 * 713 - paco2 / 0.8 - pao2);
+}
+
+/** PaO2 / FiO2 ratio in mmHg. */
+export function pfRatio(pao2: number, fio2: number): number {
+  assertFinite(pao2, fio2);
+  if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be a fraction between 0.21 and 1");
+  return Math.round(pao2 / fio2);
+}

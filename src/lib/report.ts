@@ -4,9 +4,9 @@ export type ReportCheck =
 
 /**
  * Checks a report before it is sent. `website` is a hidden field that people
- * never see; if it is filled in, a bot sent the form.
+ * never see; if it is filled in, a bot sent the form. `about` names the part of the case and goes in front.
  */
-export function validateReport(message: unknown, website?: unknown): ReportCheck {
+export function validateReport(message: unknown, website?: unknown, about = ""): ReportCheck {
   if (typeof message !== "string") {
     return { ok: false, error: "Please write a few words about the problem." };
   }
@@ -14,9 +14,10 @@ export function validateReport(message: unknown, website?: unknown): ReportCheck
   if (trimmed.length < 3) {
     return { ok: false, error: "Please write a few words about the problem." };
   }
-  if (trimmed.length > 2000) {
+  const full = about ? `${about}: ${trimmed}` : trimmed;
+  if (full.length > 2000) {
     return { ok: false, error: "Please keep the report under 2,000 characters." };
   }
   const spam = typeof website === "string" && website.trim().length > 0;
-  return { ok: true, spam, message: trimmed };
+  return { ok: true, spam, message: full };
 }

@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  // Always defined, so the build can drop the draft cases when it isn't "1".
+  env: { NEXT_PUBLIC_SHOW_DRAFTS: process.env.NEXT_PUBLIC_SHOW_DRAFTS ?? "" },
   output: "export",
   basePath,
   trailingSlash: true,

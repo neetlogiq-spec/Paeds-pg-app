@@ -1,161 +1,350 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { CaseImages } from "@/components/CaseImages";
-import { EcgSteps } from "@/components/EcgSteps";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Dots } from "@/components/CaseList";
+import { Chem } from "@/components/Chem";
+import { Evidence, MarkButtons } from "@/components/Evidence";
 import { GasTable } from "@/components/GasTable";
-import { MethodSteps } from "@/components/MethodSteps";
+import { ImageViewer } from "@/components/ImageViewer";
 import { ReportButton } from "@/components/ReportButton";
-import { SourceBanner } from "@/components/SourceBanner";
-import { LoadError, Loading, useAsync } from "@/components/useAsync";
-import { dataSource, getCase, getModule, listCases } from "@/lib/data";
+import { LibraryGate, StatusBanner } from "@/components/Status";
+import { caseHref, findCase, type CaseWithId } from "@/lib/data";
+import { useLibrary } from "@/lib/library";
+import { caseOf, finishCase, patchCase, pickNext, stateOf, type Mark } from "@/lib/progress";
+import { updateProgress, useProgress } from "@/lib/store";
+import { dueWords, useNow } from "@/lib/useNow";
 
-function CaseView() {
-  const slug = useSearchParams().get("slug") ?? "";
-  const state = useAsync(async () => {
-    const c = await getCase(slug);
-    if (!c) return null;
-    const [m, list] = await Promise.all([getModule(c.module), listCases(c.module)]);
-    const i = list.findIndex((x) => x.slug === c.slug);
-    return {
-      c,
-      m,
-      prev: i > 0 ? list[i - 1] : null,
-      next: i >= 0 && i < list.length - 1 ? list[i + 1] : null,
-    };
-  }, slug);
+const GUIDE = {
+  abg: ["/gas-guide", "The 7-step method"],
+  vbg: ["/gas-guide", "The 7-step method"],
+  xray: ["/xray-guide", "How to read the film"],
+  ecg: ["/ecg-guide", "How to read the ECG, and normal limits by age"],
+} as const;
 
-  const title = state.status === "done" && state.data ? state.data.c.title : null;
+const CHECKED = { "full text": "full text read", abstract: "abstract read", "not checked": "not yet checked" };
+const typing = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest("dialog") !== null);
+
+/** On small screens the evidence scrolls away, so this brings it back over the question. */
+function Peek({ c, target }: { c: CaseWithId; target: React.RefObject<HTMLElement | null> }) {
+  const [away, setAway] = useState(false);
+  const [open, setOpen] = useState(false);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const image = c.images.find((i) => i.src);
   useEffect(() => {
-    if (title) document.title = `${title} · Paeds PG`;
-  }, [title]);
+    const el = target.current?.querySelector(".film, .slip");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target]);
+  useEffect(() => {
+    if (open && !image) sheet.current?.showModal();
+  }, [open, image]);
+  if (!image && !c.samples.length) return null;
+  return (
+    <>
+      {away ? (
+        <button type="button" className="peek" onClick={() => setOpen(true)}>
+          {c.module === "ecg" ? "See the ECG" : image ? "See the film" : "See the gas"}
+        </button>
+      ) : null}
+      {open && image ? <ImageViewer image={image} kind={c.module === "ecg" ? "ecg" : "xray"} onClose={() => setOpen(false)} /> : null}
+      {open && !image ? (
+        <dialog ref={sheet} className="sheet" onClose={() => setOpen(false)} aria-label="Blood gas">
+          <GasTable samples={c.samples} />
+          <button type="button" className="quiet" onClick={() => sheet.current?.close()}>
+            Close
+          </button>
+        </dialog>
+      ) : null}
+    </>
+  );
+}
 
-  if (state.status === "loading") return <Loading />;
-  if (state.status === "error") return <LoadError message={state.message} />;
-  if (!state.data) {
-    return (
-      <>
-        <h1>Not found</h1>
-        <p>This case isn&apos;t available. It may not be published yet.</p>
-        <Link href="/">Back to modules</Link>
-      </>
-    );
+function CaseView({ c }: { c: CaseWithId }) {
+  const router = useRouter();
+  const mix = useSearchParams().get("mix") === "1";
+  const library = useLibrary();
+  const progress = useProgress();
+  const now = useNow();
+  const id = useId();
+  const evidence = useRef<HTMLDivElement>(null);
+  const mine = caseOf(progress, c.slug);
+  const total = c.questions.length;
+  // A case whose questions were edited since starts again from the first one.
+  const marks: (Mark | null)[] = mine.open.length === total ? mine.open : Array(total).fill(null);
+  const firstOpen = marks.findIndex((m) => m === null);
+
+  // "read" shows every answer: after finishing, or when someone only wants to revise.
+  const [mode, setMode] = useState<"work" | "read" | null>(null);
+  const [shown, setShown] = useState(false);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [justDone, setJustDone] = useState(false);
+  const active = useRef<HTMLLIElement>(null);
+
+  const ready = library.status === "ready";
+  useEffect(() => {
+    if (mode === null && now) setMode(stateOf(progress.cases[c.slug], now) === "done" ? "read" : "work");
+  }, [mode, now, progress, c.slug]);
+
+  useEffect(() => {
+    document.title = `${c.title} · Paeds PG`;
+  }, [c.title]);
+
+  const mark = useCallback(
+    (m: Mark) => {
+      const next = marks.map((x, i) => (i === firstOpen ? m : x));
+      setShown(false);
+      if (next.every((x) => x !== null)) {
+        updateProgress((p) => finishCase(p, c.slug, next as Mark[], Date.now()));
+        setJustDone(true);
+        setMode("read");
+      } else {
+        updateProgress((p) => patchCase(p, c.slug, { open: next }));
+        requestAnimationFrame(() => active.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+      }
+    },
+    [marks, firstOpen, c.slug],
+  );
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (mode !== "work" || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!shown && e.key === "Enter" && !(e.target instanceof HTMLElement && e.target.closest("a, button, summary"))) {
+        e.preventDefault();
+        setShown(true);
+      } else if (shown && ["1", "2", "3"].includes(e.key)) {
+        e.preventDefault();
+        mark((Number(e.key) - 1) as Mark);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, shown, mark]);
+
+  function restart() {
+    updateProgress((p) => patchCase(p, c.slug, { open: [] }));
+    setDrafts({});
+    setShown(false);
+    setJustDone(false);
+    setMode("work");
+    window.scrollTo({ top: 0 });
   }
-  const { c, m, prev, next } = state.data;
+
+  if (!ready) return null;
+  const m = library.modules.find((x) => x.slug === c.module);
+  const siblings = library.cases.filter((x) => x.module === c.module);
+  const at = siblings.findIndex((x) => x.slug === c.slug);
+  const inModule = siblings[at + 1] ?? null;
+  const next = mix ? pickNext(library.cases, progress, now, c.slug) : inModule;
+  const read = mode === "read";
+  const visible = read ? total : Math.min(firstOpen + 1, total);
 
   return (
-    <article key={c.slug}>
-      <p className="small">
-        <Link href="/">Modules</Link> / <Link href={`/module?slug=${c.module}`}>{m?.title ?? c.module}</Link>
+    <article>
+      <p className="crumb">
+        <Link href={`/cases?m=${c.module}`}>{m?.title} cases</Link> · {at + 1} of {siblings.length}
       </p>
-      <h1>{c.title}</h1>
-      <p>
-        <span className="chip">{c.age_label}</span>
-        {c.status === "draft" ? <span className="chip draft">Draft, not reviewed</span> : null}
-      </p>
-
-      <p className="small muted" role="note">
-        {c.reviewed_by === "clinician"
-          ? "Written with AI (Claude) and checked by a clinician against the sources listed below."
-          : "Written and checked by AI (Claude) against the sources listed below."}{" "}
-        If something looks wrong, please use the report button at the end of the case.
-      </p>
-
-      <p className="vignette">{c.vignette}</p>
-      <CaseImages images={c.images} />
-      {c.samples.length ? <GasTable samples={c.samples} /> : null}
-      {c.extra_findings ? <p>{c.extra_findings}</p> : null}
-
-      {c.module === "xray" ? (
-        <p className="small">
-          <Link href="/xray-guide">How to read a chest or abdominal film, and where tubes and lines should sit</Link>
-        </p>
-      ) : c.module === "ecg" ? (
-        <details>
-          <summary>A step-by-step ECG read</summary>
-          <EcgSteps />
-        </details>
-      ) : (
-        <details>
-          <summary>The 7-step method</summary>
-          <MethodSteps />
-          <p className="small">
-            <Link href="/calculators">Open the calculators</Link>
+      <div className="case-grid">
+        <div className="evidence" ref={evidence}>
+          <div className="case-head">
+            <h1>{c.title}</h1>
+            <button
+              type="button"
+              className="quiet"
+              aria-pressed={mine.star}
+              aria-label={mine.star ? "Remove star" : "Star this case"}
+              onClick={() => updateProgress((p) => patchCase(p, c.slug, { star: !mine.star }))}
+            >
+              {mine.star ? "★" : "☆"}
+            </button>
+          </div>
+          <p className="age">
+            {c.age_label}
+            {c.status === "draft" ? " · Draft, not reviewed" : ""}
           </p>
-        </details>
-      )}
+          <Evidence c={c} />
+          <p className="small">
+            <Link href={GUIDE[c.module][0]}>{GUIDE[c.module][1]}</Link>
+          </p>
+        </div>
 
-      <h2>Questions</h2>
-      <ol className="questions">
-        {c.questions.map((q, i) => (
-          <li key={i}>
-            <p>{q.prompt}</p>
-            <details>
-              <summary>Show answer</summary>
-              <p>{q.answer}</p>
-            </details>
-          </li>
-        ))}
-      </ol>
+        <div>
+          {read && !justDone && mine.last.length ? (
+            <p>
+              Last time: <Dots marks={mine.last} />. This case comes back {dueWords(mine.due, now)}.{" "}
+              <button type="button" className="link" onClick={restart}>
+                Try it again now
+              </button>
+            </p>
+          ) : null}
+          <h2 className="sr-only">Questions</h2>
+          <ol className="qa">
+            {mode === null
+              ? null
+              : c.questions.slice(0, visible).map((q, i) => {
+                  const current = !read && i === firstOpen;
+                  const open = !current || shown;
+                  return (
+                    <li key={i} ref={current ? active : undefined}>
+                      <h3>
+                        <span className="count">
+                          Question {i + 1} of {total}
+                        </span>
+                        <Chem>{q.prompt}</Chem>
+                      </h3>
+                      {current && !shown ? (
+                        <>
+                          <label htmlFor={`${id}${i}`} className="sr-only">
+                            Your answer
+                          </label>
+                          <textarea
+                            id={`${id}${i}`}
+                            rows={3}
+                            placeholder="Say it aloud or type it here, then check."
+                            value={drafts[i] ?? ""}
+                            onChange={(e) => setDrafts({ ...drafts, [i]: e.target.value })}
+                          />
+                          <div className="row" style={{ marginTop: 10 }}>
+                            <button type="button" onClick={() => setShown(true)}>
+                              Check the answer
+                            </button>
+                          </div>
+                        </>
+                      ) : null}
+                      {open ? (
+                        <>
+                          {drafts[i]?.trim() ? <p className="mine">{drafts[i].trim()}</p> : null}
+                          <div className="answer" role={current ? "status" : undefined}>
+                            <p>
+                              <Chem>{q.answer}</Chem>
+                            </p>
+                          </div>
+                        </>
+                      ) : null}
+                      {current && shown ? <MarkButtons keys value={null} onMark={mark} label="How did you do?" /> : null}
+                    </li>
+                  );
+                })}
+          </ol>
+          {mode === "work" && visible < total ? (
+            <p className="todo small">
+              {total - visible} more {total - visible === 1 ? "question" : "questions"}. Each one appears after you mark the
+              last, because later questions can give away earlier answers.{" "}
+              <button type="button" className="link" onClick={() => setMode("read")}>
+                Just show me everything
+              </button>
+            </p>
+          ) : null}
 
-      <p className="small muted">Teaching point: {c.teaching_point}</p>
-
-      <section className="sources" aria-labelledby="sources-h">
-        <h2 id="sources-h">Source and licence</h2>
-        <p>
-          <strong>Licence:</strong> {c.licence}
-          <br />
-          <strong>Credit:</strong> {c.credit_line}
-        </p>
-        {c.citations.length ? (
-          <ul>
-            {c.citations.map((ref) => (
-              <li key={ref.text}>
-                {ref.text}{" "}
-                <span className="muted">
-                  ({ref.checked === "full text" ? "full text read" : ref.checked === "abstract" ? "abstract read" : "not yet checked"})
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {c.status === "draft" && c.review_notes ? <p className="banner">For the reviewer: {c.review_notes}</p> : null}
-      </section>
-
-      <h2>Spotted a problem?</h2>
-      <ReportButton caseId={c.id} caseTitle={c.title} />
-
-      <nav className="row spread" style={{ marginTop: 28 }} aria-label="More cases">
-        {prev ? (
-          <Link className="button secondary" href={`/case?slug=${prev.slug}`}>
-            ← Previous case
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link className="button" href={`/case?slug=${next.slug}`}>
-            Next case →
-          </Link>
-        ) : (
-          <Link className="button secondary" href={`/module?slug=${c.module}`}>
-            All {m?.title ?? ""} cases
-          </Link>
-        )}
-      </nav>
+          {read ? (
+            <section className="finish" aria-labelledby={`${id}f`}>
+              <h2 id={`${id}f`}>{justDone ? "Case done" : "The point of this case"}</h2>
+              <p className="takeaway">
+                <Chem>{c.teaching_point}</Chem>
+              </p>
+              {justDone ? (
+                <p role="status">
+                  <Dots marks={mine.last} /> {mine.last.filter((x) => x === 2).length} of {total} right. This case comes back{" "}
+                  {dueWords(mine.due, now)}.
+                </p>
+              ) : null}
+              <div className="row">
+                {next ? (
+                  <button type="button" onClick={() => router.push(caseHref(next.slug, mix ? "&mix=1" : ""))}>
+                    Next case
+                  </button>
+                ) : (
+                  <Link className="button" href="/">
+                    {mix ? "All done for now" : "Back to home"}
+                  </Link>
+                )}
+                {!mine.last.length && !justDone ? (
+                  <button type="button" className="quiet" onClick={restart}>
+                    Answer the questions first
+                  </button>
+                ) : null}
+              </div>
+              <div style={{ margin: "22px 0" }}>
+                <label htmlFor={`${id}n`}>Your notes on this case</label>
+                <textarea
+                  id={`${id}n`}
+                  rows={2}
+                  maxLength={4000}
+                  value={mine.note}
+                  onChange={(e) => {
+                    const note = e.target.value;
+                    updateProgress((p) => patchCase(p, c.slug, { note }));
+                  }}
+                  placeholder="Saved only on this device"
+                />
+              </div>
+              <details>
+                <summary>Sources, licence and review</summary>
+                <p className="small">
+                  {c.reviewed_by === "clinician"
+                    ? "Written with AI (Claude) and checked by a clinician against these sources."
+                    : c.reviewed_by === "ai"
+                      ? "Written and checked by AI (Claude) against these sources. No clinician has checked it yet."
+                      : "Written by AI (Claude). Not reviewed yet."}
+                </p>
+                <ul className="small">
+                  {c.citations.map((ref) => (
+                    <li key={ref.text}>
+                      {ref.text} <span className="muted">({CHECKED[ref.checked]})</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="small">
+                  {c.licence}. {c.credit_line}
+                </p>
+                {c.status === "draft" && c.review_notes ? <p className="banner">For the reviewer: {c.review_notes}</p> : null}
+              </details>
+            </section>
+          ) : null}
+          <details>
+            <summary>Something wrong or unclear?</summary>
+            <ReportButton caseId={c.id} questions={read ? total : visible} />
+          </details>
+          {c.reviewed_by !== "clinician" ? (
+            <p className="small muted" style={{ marginTop: 14 }}>
+              Written and checked by AI against published sources, not yet by a clinician. Use it to practise, not to treat.
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <Peek c={c} target={evidence} />
     </article>
   );
 }
 
+function CaseFinder() {
+  const params = useSearchParams();
+  const library = useLibrary();
+  if (library.status !== "ready") return <LibraryGate />;
+  const c = findCase(library.cases, params.get("c") ?? params.get("slug") ?? "");
+  if (!c) {
+    return (
+      <>
+        <h1>Not found</h1>
+        <p>This case isn&apos;t available. It may not be published yet.</p>
+        <Link href="/cases">See all cases</Link>
+      </>
+    );
+  }
+  return <CaseView key={c.slug} c={c} />;
+}
+
 export default function CasePage() {
   return (
-    <>
-      <SourceBanner source={dataSource()} />
-      <Suspense fallback={<Loading />}>
-        <CaseView />
+    <div className="page wide">
+      <StatusBanner />
+      <Suspense>
+        <CaseFinder />
       </Suspense>
-    </>
+    </div>
   );
 }

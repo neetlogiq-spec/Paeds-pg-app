@@ -1,5 +1,3 @@
-"use client";
-
 // Content loading in the browser. The site is static (GitHub Pages), so the
 // pages ask Supabase for content directly, with the public anon key and
 // row-level security deciding what residents can see.
@@ -36,9 +34,10 @@ export function supabase(): SupabaseClient {
   return client;
 }
 
-// Drafts are loaded only in the local preview, as a separate chunk, so the
-// live site never downloads them.
+// Drafts are for the local preview only. The check on the build-time setting
+// drops them from live builds altogether, so residents never download them.
 async function bundled() {
+  if (process.env.NEXT_PUBLIC_SHOW_DRAFTS !== "1") return { modules: [], cases: [] };
   const mod = await import("../../content");
   return { modules: mod.modules, cases: mod.allCases };
 }
@@ -80,56 +79,46 @@ function fromRow(row: CaseRow): CaseWithId {
 
 const bySortOrder = <T extends { sort_order: number }>(a: T, b: T) => a.sort_order - b.sort_order;
 
-export async function listModules(): Promise<ModuleRecord[]> {
-  const source = dataSource();
-  if (source === "supabase") {
-    const { data, error } = await supabase()
-      .from("modules")
-      .select("slug, title, description, status, sort_order")
-      .order("sort_order");
-    if (error) throw new Error(`Could not load modules: ${error.message}`);
-    return data as ModuleRecord[];
-  }
-  if (source === "bundled") return [...(await bundled()).modules].sort(bySortOrder);
-  return [];
+/** Everything a resident can see. It is small (about 60 KB compressed), so it loads in one go and is kept for offline use. */
+export interface Library {
+  modules: ModuleRecord[];
+  cases: CaseWithId[];
 }
 
-export async function getModule(slug: string): Promise<ModuleRecord | null> {
-  return (await listModules()).find((m) => m.slug === slug) ?? null;
-}
-
-export async function listCases(module: string): Promise<CaseWithId[]> {
+export async function loadLibrary(): Promise<Library> {
   const source = dataSource();
   if (source === "supabase") {
-    const { data, error } = await supabase()
-      .from("cases")
-      .select(CASE_COLUMNS)
-      .eq("module_slug", module)
-      .order("sort_order");
-    if (error) throw new Error(`Could not load cases: ${error.message}`);
-    return (data as CaseRow[]).map(fromRow);
+    const [m, c] = await Promise.all([
+      supabase().from("modules").select("slug, title, description, status, sort_order").order("sort_order"),
+      supabase().from("cases").select(CASE_COLUMNS).order("sort_order"),
+    ]);
+    if (m.error || c.error) throw new Error("The cases didn't load.");
+    return shape(m.data as ModuleRecord[], (c.data as CaseRow[]).map(fromRow));
   }
   if (source === "bundled") {
-    return (await bundled()).cases
-      .filter((c) => c.module === module)
-      .sort(bySortOrder)
-      .map((c) => ({ ...c, id: null }));
+    const { modules, cases } = await bundled();
+    return shape(modules, cases.map((c) => ({ ...c, id: null })));
   }
-  return [];
+  return { modules: [], cases: [] };
 }
 
-export async function getCase(slug: string): Promise<CaseWithId | null> {
-  const source = dataSource();
-  if (source === "supabase") {
-    const { data, error } = await supabase().from("cases").select(CASE_COLUMNS).eq("slug", slug).maybeSingle();
-    if (error) throw new Error(`Could not load the case: ${error.message}`);
-    return data ? fromRow(data as CaseRow) : null;
-  }
-  if (source === "bundled") {
-    const found = (await bundled()).cases.find((c) => c.slug === slug);
-    return found ? { ...found, id: null } : null;
-  }
-  return null;
+/** Sorts by module, then case order, and leaves out modules that aren't open yet. */
+function shape(modules: ModuleRecord[], cases: CaseWithId[]): Library {
+  const sorted = [...modules].sort(bySortOrder);
+  const live = sorted.filter((m) => m.status === "live");
+  return { modules: sorted, cases: live.flatMap((m) => cases.filter((c) => c.module === m.slug).sort(bySortOrder)) };
+}
+
+/**
+ * The short code at the front of every slug, such as "xr07". Links use it
+ * because the full slug names the diagnosis.
+ */
+export const caseCode = (slug: string) => slug.split("-")[0];
+export const caseHref = (slug: string, extra = "") => `/case?c=${caseCode(slug)}${extra}`;
+
+/** Finds a case by its code or, for older links, its full slug. */
+export function findCase(cases: readonly CaseWithId[], ref: string): CaseWithId | null {
+  return cases.find((c) => c.slug === ref) ?? cases.find((c) => caseCode(c.slug) === ref) ?? null;
 }
 
 /** Saves an anonymous report. Row-level security allows only published cases. */

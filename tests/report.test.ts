@@ -12,6 +12,10 @@ describe("validateReport", () => {
     expect(validateReport("x".repeat(2001)).ok).toBe(false);
   });
 
+  it("puts the question it is about in front", () => {
+    expect(validateReport("wrong unit", "", "Question 2")).toMatchObject({ message: "Question 2: wrong unit" });
+  });
+
   it("flags the hidden field as spam", () => {
     expect(validateReport("hello there", "http://spam")).toMatchObject({ ok: true, spam: true });
   });
