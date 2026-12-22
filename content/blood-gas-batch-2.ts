@@ -1,7 +1,7 @@
 // Blood gas cases, batch 2: ten cases (6 ABG module, 4 VBG module), written
-// on 22 Dec 2026. Seven are built on the values in an open-access case report
+// on 22 Dec 2026. Six are built on the values in an open-access case report
 // (CC BY 4.0); the credit line on each case says which values were added or
-// recalculated. Three are constructed teaching cases with values checked
+// recalculated. Four are constructed teaching cases with values checked
 // against Henderson–Hasselbalch. Every case was checked against its sources
 // before publishing as AI-checked. The seed loads cases as drafts; they are
 // published in Supabase.
@@ -270,7 +270,7 @@ export const bloodGasBatch2: CaseRecord[] = [
       {
         prompt: "What test confirms the diagnosis, and does a normal prenatal screen rule it out?",
         answer:
-          "A sweat chloride test, which the CF Foundation guideline makes the basis of diagnosis; 125 mmol/L is far into the cystic fibrosis range (60 or more). A normal carrier screen does not exclude CF, because panels test only common variants. She was homozygous for a rarer CFTR variant on sequencing, and her 4-year-old sister with recurrent chest infections had the same variant. Salt loss in sweat is worse in hot weather and in breastfed infants.",
+          "A sweat chloride test, which the CF Foundation guideline makes the basis of diagnosis; 125 mmol/L is far into the cystic fibrosis range (60 or more). A normal carrier screen does not exclude CF, because panels test only common variants. She was homozygous for a rarer CFTR variant on sequencing, and her 4-year-old sister with recurrent chest infections had the same variant. Hot weather and breastfeeding (breast milk is low in salt) make this presentation more likely.",
       },
       {
         prompt: "How is she treated?",

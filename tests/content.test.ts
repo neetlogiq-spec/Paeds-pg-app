@@ -64,6 +64,30 @@ describe("seed.sql", () => {
   });
 });
 
+describe("X-ray batches 1 and 2", () => {
+  const xray = allCases.filter((c) => c.module === "xray");
+
+  it("has twenty drafts with sort orders 1 to 20", () => {
+    expect(xray).toHaveLength(20);
+    expect(xray.map((c) => c.sort_order).sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    for (const c of xray) expect(c.status, c.slug).toBe("draft");
+  });
+
+  it("ships every film with the site, with alt text, a CC BY 4.0 licence and a Cureus source", () => {
+    for (const c of xray) {
+      expect(c.images.length, c.slug).toBeGreaterThan(0);
+      for (const img of c.images) {
+        expect(img.src, c.slug).toMatch(/^\/images\/xray\/[a-z0-9-]+\.jpg$/);
+        const file = path.join(__dirname, "..", "public", img.src ?? "");
+        expect(fs.existsSync(file), file).toBe(true);
+        expect(img.alt.length, c.slug).toBeGreaterThan(20);
+        expect(img.licence, c.slug).toBe("CC BY 4.0");
+        expect(img.source_url, c.slug).toMatch(/^https:\/\/doi\.org\/10\.7759\/cureus\.\d+$/);
+      }
+    }
+  });
+});
+
 describe("ECG batches 1 and 2", () => {
   const ecg = allCases.filter((c) => c.module === "ecg");
 
