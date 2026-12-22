@@ -23,10 +23,10 @@ describe("bundled cases", () => {
     }
   });
 
-  it("ship batch 1 as unreviewed drafts", () => {
-    const batch1 = allCases.filter((c) => c.slug.startsWith("bg"));
-    expect(batch1).toHaveLength(10);
-    expect(batch1.every((c) => c.status === "draft" && c.reviewed_by === null)).toBe(true);
+  it("ship blood gas batches 1 and 2 as unreviewed drafts", () => {
+    const bloodGas = allCases.filter((c) => c.slug.startsWith("bg"));
+    expect(bloodGas).toHaveLength(20);
+    expect(bloodGas.every((c) => c.status === "draft" && c.reviewed_by === null)).toBe(true);
   });
 
   it("each have questions with answers, a licence and a credit line", () => {

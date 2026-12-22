@@ -14,8 +14,8 @@ describe("bundled draft preview", () => {
     const modules = await data.listModules();
     expect(modules.map((m) => m.slug)).toEqual(["abg", "vbg", "xray", "ecg"]);
     const abg = await data.listCases("abg");
-    expect(abg).toHaveLength(7);
-    expect((await data.listCases("vbg")).map((c) => c.sort_order)).toEqual([4, 5, 9]);
+    expect(abg).toHaveLength(13);
+    expect((await data.listCases("vbg")).map((c) => c.sort_order)).toEqual([4, 5, 9, 11, 12, 15, 19]);
     const c = await data.getCase("bg09-dka-0-and-12-hours");
     expect(c?.samples).toHaveLength(2);
     expect(await data.getCase("nope")).toBeNull();
