@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = [
   "", "cases/", "case/?c=bg04", "case/?c=ec01", "case/?c=xr07", "drill/", "exam/", "progress/", "reference/", "calculators/",
-  "gas-guide/", "ecg-guide/", "xray-guide/", "about/",
+  "gas-guide/", "ecg-guide/", "xray-guide/", "about/", "ecg-drill/", "review/",
 ];
 
 async function finishCase(page: Page, mark: "1" | "2" | "3") {
@@ -161,4 +162,46 @@ test("works with no connection after the images are saved", async ({ page, conte
   await page.goto("cases/");
   await page.locator(".cases a").first().click();
   await expect(page.getByRole("button", { name: "Check the answer" })).toBeVisible();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`accessibility: ${colorScheme}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const found: string[] = [];
+    for (const path of PAGES) {
+      await page.goto(path);
+      await expect(page.locator("h1").first()).toBeVisible();
+      if (path.startsWith("case/")) await page.getByRole("button", { name: "Just show me everything" }).click();
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      for (const v of violations) found.push(`${path || "home"}: ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 140)).join(" | ")}`);
+    }
+    expect(found).toEqual([]);
+  });
+}
+
+test("ECG measuring drill marks each value", async ({ page }) => {
+  await page.goto("ecg-drill/");
+  const boxes = page.locator("form input");
+  await expect(boxes.first()).toBeVisible();
+  for (const b of await boxes.all()) await b.fill("3");
+  await page.getByRole("button", { name: "Check my measurements" }).click();
+  await expect(page.locator(".verdict.no")).toHaveCount(await boxes.count());
+  await expect(page.getByText("Your accuracy so far")).toBeVisible();
+  await page.getByRole("button", { name: "Next ECG" }).click();
+  await expect(page.locator(".verdict")).toHaveCount(0);
+});
+
+test("a clinician's decisions become SQL to run", async ({ page }) => {
+  await page.goto("review/");
+  await expect(page.getByLabel("Case", { exact: true })).toContainText("bg07");
+  await page.getByRole("button", { name: "Correct as written" }).click();
+  await page.getByRole("button", { name: "Next case" }).click();
+  await page.getByLabel("What should change?").fill("Check the 2026 severity table");
+  await page.getByRole("button", { name: "Needs a change" }).click();
+  await page.reload();
+  await expect(page.getByText("2 of 60")).toBeVisible();
+  const sql = page.locator("pre.sql");
+  await expect(sql).toContainText("publish_case('bg07-septic-shock-saline', 'clinician')");
+  await expect(sql).toContainText("-- bg09-dka-0-and-12-hours: Check the 2026 severity table");
 });

@@ -11,6 +11,7 @@ import type { CaseRecord, Citation } from "../src/lib/types";
 const cite = (text: string, checked: Citation["checked"]): Citation => ({ text, checked });
 
 const CVETKOVIC = cite("Cvetkovic et al. Rapid ammonia clearance using intensified continuous kidney replacement therapy in a neonate with type 1 citrullinemia. Cureus 2026;18(10):e117930", "full text");
+const HABERLE = cite("Häberle et al. Suggested guidelines for the diagnosis and management of urea cycle disorders (Tables 4 and 5; revised in 2019, revision not read). Orphanet J Rare Dis 2012;7:32", "full text");
 const ABDULSALAM = cite("Abdulsalam and Obaisi. A neonatal salt-wasting crisis mimicking congenital adrenal hyperplasia: transient pseudohypoaldosteronism. Cureus 2026;18(4):e107777", "full text");
 const MATHEW_PPHN = cite("Mathew and Lakshminrusimha. Persistent pulmonary hypertension in the newborn (Table 1: differential diagnosis of hypoxaemia, hyperoxia test). Children 2017;4(8):63", "full text");
 const ALY = cite("Aly et al. Acquired methemoglobinemia in infancy secondary to diarrhea: a case report. Pan Afr Med J 2024;49:17", "full text");
@@ -86,12 +87,12 @@ export const bloodGasBatch2: CaseRecord[] = [
       {
         prompt: "Why does this pattern make you send an ammonia at once?",
         answer:
-          "Ammonia stimulates the respiratory centre, so a newborn with encephalopathy and an unexplained respiratory alkalosis has hyperammonaemia until proven otherwise. A urea cycle disorder classically gives this picture with a low blood urea, as here, and little or no acidosis. An organic acidaemia (compare the day-5 case in batch 1) gives hyperammonaemia with a high anion gap acidosis and ketosis instead. Sepsis is the common look-alike, so send cultures too, but do not wait on them.",
+          "Ammonia stimulates the respiratory centre, so a newborn with encephalopathy and an unexplained respiratory alkalosis has hyperammonaemia until proven otherwise. A urea cycle disorder classically gives this picture with a low blood urea, as here, and little or no acidosis. An organic acidaemia gives hyperammonaemia with a high anion gap acidosis and ketosis instead. Sepsis is the common look-alike, so send cultures too, but do not wait on them.",
       },
       {
         prompt: "What do you do in the first hour while the diagnosis is being made?",
         answer:
-          "Stop all protein (feeds and amino acids) and give high glucose with lipid to stop the body breaking down its own protein, as this team did. Start intravenous ammonia scavengers (this baby had sodium benzoate) under metabolic team advice, and take samples for plasma amino acids and urine orotic acid before treatment changes them. Repeat ammonia often, because it can rise fast.",
+          "Stop all protein (feeds and amino acids) and give high glucose with lipid to stop the body breaking down its own protein, as this team did. Under metabolic team advice, start intravenous ammonia scavengers (this baby had sodium benzoate). The European guideline also starts intravenous L-arginine, with carnitine, vitamin B12 and biotin, while the cause is unknown. Take samples for plasma amino acids and urine orotic acid, but do not delay treatment for them. Repeat ammonia every 3 hours, and prepare for dialysis now: at 250 to 500 µmol/L the guideline starts it if ammonia is not falling fast within 3 to 6 hours.",
       },
       {
         prompt: "His ammonia is still 382 after 13 hours of standard dialysis. What then?",
@@ -99,7 +100,7 @@ export const bloodGasBatch2: CaseRecord[] = [
           "The authors note that kidney replacement therapy is indicated when ammonia is 300 to 500 µmol/L with moderate or severe encephalopathy, coma or seizures despite medical treatment. Standard settings cleared ammonia slowly here; an intensified haemodialysis prescription with higher blood and dialysate flows brought it from 382 to 92 within 10 hours, and his seizures stopped. Plasma citrulline was 2,889 µmol/L, and gene testing confirmed type 1 citrullinaemia (ASS1).",
       },
     ],
-    citations: [CVETKOVIC],
+    citations: [CVETKOVIC, HABERLE],
   },
   {
     ...fromReport(

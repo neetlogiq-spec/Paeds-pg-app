@@ -15,7 +15,7 @@ const cite = (text: string, checked: Citation["checked"]): Citation => ({ text, 
 const NICHD = cite("NICHD systemic hypothermia trial protocol: cord pH and base deficit entry criteria", "full text");
 const SHANKARAN = cite("Shankaran et al. Whole-body hypothermia for neonates with hypoxic–ischemic encephalopathy. N Engl J Med 2005", "abstract");
 const HELIX = cite("Thayyil et al. Hypothermia for encephalopathy in low- and middle-income countries (HELIX). Lancet Glob Health 2021", "abstract");
-const SWEET = cite("Sweet et al. European consensus guidelines on the management of RDS, 2022 update. Neonatology 2023", "full text");
+const SWEET = cite("European consensus guidelines on the management of respiratory distress syndrome: 2025. Neonatology 2026, doi:10.1159/000551062", "full text");
 const NINOS = cite("Neonatal Inhaled Nitric Oxide Study Group (NINOS). N Engl J Med 1997", "abstract");
 const NHS_AMMONIA = cite("NHS Scotland neonatal hyperammonaemia guideline (sampling, glucose target, dialysis threshold)", "full text");
 const FORNY = cite("Forny et al. Guidelines for methylmalonic and propionic acidaemia, first revision. J Inherit Metab Dis 2021", "full text");
@@ -109,12 +109,12 @@ export const bloodGasBatch1: CaseRecord[] = [
       {
         prompt: "How would you judge her oxygenation?",
         answer:
-          "SpO2 89% on FiO2 0.50 is below the 90 to 94% target the European RDS guideline sets for preterm babies on oxygen, and pO2 45 is low. Even with half her inspired air as oxygen, she is not reaching target.",
+          "SpO2 89% on FiO2 0.50 is below the 90 to 94% target many units use for preterm babies on oxygen (the 2025 European RDS guideline sets it for babies under 28 weeks), and pO2 45 is low. Even with half her inspired air as oxygen, she is not reaching target.",
       },
       {
         prompt: "What is the next step?",
         answer:
-          "This is RDS failing CPAP. The European RDS guideline (2022 update) advises surfactant when FiO2 stays above 0.30 on CPAP of at least 6 cmH2O; in a baby breathing on CPAP the preferred method is LISA (less invasive surfactant administration). Intubate if pCO2 keeps rising or apnoea follows. Start caffeine, which the guideline advises routinely below 32 weeks.",
+          "This is RDS failing CPAP. In a baby of 28 weeks or more with worsening RDS, the 2025 European guideline advises surfactant when FiO2 is 0.30 or more on CPAP of at least 6 cmH2O. If she is breathing well, the preferred route is a thin catheter while she stays on CPAP (LISA, less invasive surfactant administration). Intubate if pCO2 keeps rising or apnoea follows. Start caffeine, which the guideline advises routinely below 32 weeks.",
       },
     ],
     citations: [SWEET],

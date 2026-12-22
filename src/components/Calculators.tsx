@@ -21,7 +21,7 @@ import {
 } from "@/lib/acidbase";
 import { ECG_AGE_BANDS, ECG_NORMALS_SOURCE, type EcgMeasure, type EcgSex } from "../../content/ecg-normals";
 import { parseNumber as num } from "@/lib/drill";
-import { normalLimits, placeAgainst, qtc, rateFromRR } from "@/lib/ecg";
+import { normalLimits, placeAgainst, qtc, rateFromRR, typedMs } from "@/lib/ecg";
 import { readGas } from "@/lib/gas";
 import { Chem } from "./Chem";
 
@@ -506,11 +506,7 @@ export function EcgCalc() {
   const [qrs, setQrs] = useState("");
   const [age, setAge] = useState("");
   const [sex, setSex] = useState<EcgSex>("female");
-  // Residents read either 0.36 s or 360 ms off the paper.
-  const ms = (s: string) => {
-    const n = num(s);
-    return n === null || n <= 0 ? null : n < 5 ? n * 1000 : n;
-  };
+  const ms = (s: string) => typedMs(num(s));
   const vRr = ms(rr), vQt = ms(qt);
   const from = age === "" ? null : Number(age);
   const rows: { label: string; value: number; unit: string; measure: EcgMeasure }[] = [];

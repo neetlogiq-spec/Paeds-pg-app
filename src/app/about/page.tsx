@@ -21,6 +21,9 @@ export default function AboutPage() {
         until a clinician has checked it. They follow NMC competencies and the style of DNB and NEET-SS questions. If something looks
         wrong, please report it from the case.
       </p>
+      <p>
+        Are you a paediatrician who can check cases? <Link href="/review">Open the review sheet</Link>
+      </p>
       <h2>How cases come back</h2>
       <p>
         You mark your own answers. If you miss anything, the case comes back the next day. If you were partly right, it comes back in 3

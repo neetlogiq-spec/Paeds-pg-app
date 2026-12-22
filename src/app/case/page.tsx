@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
+import { NEWER_GUIDELINES } from "../../../content/newer-guidelines";
 import { Dots } from "@/components/CaseList";
 import { Chem } from "@/components/Chem";
 import { Evidence, MarkButtons } from "@/components/Evidence";
@@ -10,7 +11,7 @@ import { GasTable } from "@/components/GasTable";
 import { ImageViewer } from "@/components/ImageViewer";
 import { ReportButton } from "@/components/ReportButton";
 import { LibraryGate, StatusBanner } from "@/components/Status";
-import { caseHref, findCase, type CaseWithId } from "@/lib/data";
+import { caseCode, caseHref, findCase, type CaseWithId } from "@/lib/data";
 import { useLibrary } from "@/lib/library";
 import { caseOf, finishCase, patchCase, pickNext, stateOf, type Mark } from "@/lib/progress";
 import { updateProgress, useProgress } from "@/lib/store";
@@ -65,6 +66,7 @@ function Peek({ c, target }: { c: CaseWithId; target: React.RefObject<HTMLElemen
 }
 
 function CaseView({ c }: { c: CaseWithId }) {
+  const newer = NEWER_GUIDELINES[caseCode(c.slug)];
   const router = useRouter();
   const mix = useSearchParams().get("mix") === "1";
   const library = useLibrary();
@@ -168,7 +170,7 @@ function CaseView({ c }: { c: CaseWithId }) {
           </p>
           <Evidence c={c} />
           <p className="small">
-            <Link href={GUIDE[c.module][0]}>{GUIDE[c.module][1]}</Link>
+            <Link className="roomy" href={GUIDE[c.module][0]}>{GUIDE[c.module][1]}</Link>
           </p>
         </div>
 
@@ -298,6 +300,12 @@ function CaseView({ c }: { c: CaseWithId }) {
                     </li>
                   ))}
                 </ul>
+                {newer ? (
+                  <p className="banner">
+                    A newer edition has been published: <a href={newer.url}>{newer.text}</a>. This case has not been checked against it
+                    yet.
+                  </p>
+                ) : null}
                 <p className="small">
                   {c.licence}. {c.credit_line}
                 </p>

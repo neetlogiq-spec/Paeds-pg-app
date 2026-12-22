@@ -8,6 +8,7 @@ X-rays and ECGs**, all answered before the answer is shown.
 - **ECG and X-ray viewer:** zoom, on-screen calipers in seconds and mV, march-out, QTc; invert and
   contrast for films.
 - **Gas drill:** endless generated gases at three levels, marked step by step.
+- **ECG measuring drill:** measure rate, PR, QRS and QT on the real tracings, checked against the worked answers.
 - **Timed exam:** an OSCE-style circuit with a bell, then marking against the model answers.
 - **Reference:** reading guides, calculators, a whole-gas reader, and ECG limits from 1 to 19 years.
 - **Offline:** the app and case text are saved on the first visit. Images are saved on request.
@@ -36,6 +37,7 @@ public key, and row-level security decides what residents can see.
 | Practice | `src/lib/progress.ts`, `drill.ts`, `exam.ts` | When a case comes back, how drill gases are made, and the exam clock. Progress is in `localStorage`. |
 | Gas reader | `src/lib/gas.ts` | Reads a gas by the 7-step method. The drill and the calculator both use it. |
 | ECG limits | `content/ecg-normals.ts`, `src/lib/ecg.ts` | Limits by age and sex from Palhares et al. 2017 (CC BY 4.0), and the caliper scale. **ECG images must be 250 mm wide at 25 mm/s**, as `scripts/ecg` draws them, or the calipers will be wrong. |
+| ECG drill values | `content/ecg-measurements.ts` | Copied from the worked answers; a test checks that they agree. |
 | Offline | `public/sw.js`, `scripts/build-offline.mjs` | Saves the app on the device. The build fills in the file list and version. |
 | Formulas | `src/lib/acidbase.ts` | Anion gap, albumin correction, delta ratio, Winter's and other compensation rules, urine anion gap, oxygenation index, A–a gradient, corrected sodium and the chloride effect. All are tested against the worked cases. |
 | Reports | `src/components/ReportButton.tsx` | The "Something wrong or unclear?" form on every case saves an anonymous note (case and message only) straight to Supabase. |
@@ -122,6 +124,14 @@ stay published:
 npx tsx scripts/build-case-update.ts supabase/updates/YYYYMMDD_name.sql "What changed" slug-one slug-two
 ```
 
+**The review sheet** at `/review` makes this quicker for a clinician. It shows each published case with every
+answer, the doses and the sources, and lists cases with a newer guideline first. Decisions stay in the
+reviewer's browser. At the end they copy a block of SQL and send it to you, and running it records the
+clinician review. If a case is edited after it was reviewed, the sheet asks for it to be reviewed again.
+
+**Newer guidelines:** `content/newer-guidelines.ts` lists cases whose cited guideline has a newer edition that the
+case hasn't been checked against. The case tells residents so. Remove the entry once it has been checked.
+
 ### 6. Read the reports
 
 Open **Table Editor → reports**. Each row has the case, the message and the time. No name or email is
@@ -173,7 +183,7 @@ npm run typecheck
 npm run seed:build           # regenerate supabase/seed.sql after editing content/
 ```
 
-CI (GitHub Actions) runs the typecheck, tests, the seed check, a production build and the browser tests. It also applies
+CI (GitHub Actions) runs the typecheck, tests, the seed check, a production build and the browser tests, which include an accessibility scan of every page. It also applies
 the migration and the seed to a real Postgres and checks the security rules: residents can't read
 drafts or reports, can't set a report's status, and can't publish a case.
 

@@ -450,7 +450,7 @@ export const ecgBatch1: CaseRecord[] = [
     age_label: "17 years",
     teaching_point: "Isolated LVH voltage criteria in an athlete are a training-related finding",
     vignette:
-      "A 17-year-old boy (183 cm, 90 kg) plays football at state level and needs a pre-participation check. He has no symptoms and no family history of sudden death, and his examination and blood pressure are normal. Compare his ECG with case 9.",
+      "A 17-year-old boy (183 cm, 90 kg) plays football at state level and needs a pre-participation check. He has no symptoms and no family history of sudden death, and his examination and blood pressure are normal.",
     images: [
       ptbxl("04663", "ec10-voltage-17y.png", "12-lead ECG of a 17-year-old boy: sinus rhythm with tall QRS voltages and normal ST segments and T waves.", "ECG of a 17-year-old boy."),
     ],
@@ -465,9 +465,9 @@ export const ecgBatch1: CaseRecord[] = [
           "Yes. S in V1 is about 1.7 mV and R in V5 about 2.5 mV, so SV1 + RV5 is about 4.2 mV (42 mm), above the Sokolow–Lyon cut-off of 35 mm.",
       },
       {
-        prompt: "How do the ST segments and T waves differ from case 9?",
+        prompt: "What do the ST segments and T waves show, and what would have worried you?",
         answer:
-          "They are normal: no ST depression, T waves upright in I, II and V4 to V6, and no pathological Q waves. In case 9, the tall voltages came with deep lateral T-wave inversion and ST depression.",
+          "They are normal: no ST depression, T waves upright in I, II and V4 to V6, and no pathological Q waves. T-wave inversion in the lateral or inferior leads, or any ST depression, would be abnormal in an athlete and would need investigation for hypertrophic cardiomyopathy.",
       },
       {
         prompt: "Does he need further tests before playing?",

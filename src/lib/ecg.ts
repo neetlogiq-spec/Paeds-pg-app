@@ -6,6 +6,11 @@ export const ECG_PAGE_ASPECT = 1765 / 904;
 export const MS_PER_MM = 40;
 
 /** Millimetres per millivolt, from the caption. Large voltages are drawn at half gain. */
+/** Reads a typed interval. Residents write 0.36 (seconds) or 360 (ms); both give ms. */
+export function typedMs(n: number | null): number | null {
+  return n === null || n <= 0 ? null : n < 5 ? n * 1000 : n;
+}
+
 export function ecgGain(caption: string): number {
   return /\b5 mm\/mV/.test(caption) ? 5 : 10;
 }

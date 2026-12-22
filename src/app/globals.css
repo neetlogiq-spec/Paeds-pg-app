@@ -376,3 +376,6 @@ table.plain td.num div, table.plain td.num .muted { font: inherit; }
 @media print {
   .site-header, .nav, .site-footer, .peek, button { display: none !important; }
 }
+
+pre.sql { background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow: auto; max-height: 320px; font: 0.8125rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.roomy { display: inline-block; padding: 8px 0; }

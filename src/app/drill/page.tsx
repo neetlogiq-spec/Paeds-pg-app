@@ -222,7 +222,7 @@ export default function DrillPage() {
         </>
       ) : null}
       <p style={{ marginTop: 24 }}>
-        Stuck? <Link href="/gas-guide">Read the 7-step method</Link>
+        Stuck? <Link href="/gas-guide">Read the 7-step method</Link>. Want to practise on ECGs? <Link href="/ecg-drill">Open the measuring drill</Link>.
       </p>
     </div>
   );

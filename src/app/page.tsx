@@ -91,15 +91,15 @@ export default function Home() {
             </Link>
           </li>
           <li>
-            <Link href="/exam">
-              <strong>Timed exam</strong>
-              <span>An OSCE-style circuit with a bell. Mark yourself at the end.</span>
+            <Link href="/ecg-drill">
+              <strong>ECG measuring</strong>
+              <span>Measure the rate, PR, QRS and QT on real tracings and check yourself.</span>
             </Link>
           </li>
           <li>
-            <Link href="/reference">
-              <strong>Reference</strong>
-              <span>Reading guides, calculators and ECG limits by age.</span>
+            <Link href="/exam">
+              <strong>Timed exam</strong>
+              <span>An OSCE-style circuit with a bell. Mark yourself at the end.</span>
             </Link>
           </li>
         </ul>

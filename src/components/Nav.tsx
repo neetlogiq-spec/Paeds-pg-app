@@ -16,7 +16,7 @@ const ICON = {
 const LINKS: { href: string; label: string; icon: keyof typeof ICON; also: string[] }[] = [
   { href: "/", label: "Home", icon: "home", also: [] },
   { href: "/cases", label: "Cases", icon: "cases", also: ["/case", "/module"] },
-  { href: "/drill", label: "Gas drill", icon: "drill", also: [] },
+  { href: "/drill", label: "Drill", icon: "drill", also: ["/ecg-drill"] },
   { href: "/exam", label: "Exam", icon: "exam", also: [] },
   { href: "/reference", label: "Reference", icon: "reference", also: ["/calculators", "/gas-guide", "/ecg-guide", "/xray-guide"] },
 ];
